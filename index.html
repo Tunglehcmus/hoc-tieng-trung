@@ -404,7 +404,9 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
   .hero{grid-template-columns:auto 1fr auto;grid-template-areas:"m b r";margin-top:12px;padding:8px 10px;gap:8px;border-radius:18px}
   .hero .mascot{grid-area:m;width:48px}
   .hero .mascot .tap{font-size:13px;right:-4px;bottom:0}
-  .toolbar .title .zh{display:none}
+  .toolbar .title{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:center;font-size:14px;line-height:1.3}
+  .toolbar .title .ico{grid-row:span 2}
+  .toolbar .title .zh{display:block;font-size:18px;line-height:1.25}
   .tile{font-size:19px;padding:6px 11px}
   .lockbar .zhf{display:none} .lockbar .txt{font-size:13px;line-height:1.3} .lockbar{margin-top:12px;gap:8px;padding:4px 5px 4px 8px;width:100%}
   .lockbar .mascot{width:34px} .lockbar .btn{margin-left:auto;padding:6px 12px;font-size:13px}
