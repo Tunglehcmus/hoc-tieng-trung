@@ -786,6 +786,8 @@ function srcLabel(o){
   if (o.set === 'sx') return `Sắp xếp từ · câu ${o.num}`;
   return `${lessonName(o.lesson)} · ${o.section}${o.sub ? ' · ' + esc(o.sub) : ''} · câu (${o.num}) · trang sách ${o.bookPage}`;
 }
+// wrong answers ignore the lesson chip of tab 练习 (it would hide every other book's mistakes)
+const isWrong = o => !!st.res[o.key] && !st.res[o.key].ok;
 function inLesson(o){ return o.set ? st.lesson === 'all' : (st.lesson === 'all' || String(o.lesson) === String(st.lesson)) }
 function stats(list){
   let ok = 0, bad = 0; list.forEach(o => { const r = st.res[o.key]; if (r) r.ok ? ok++ : bad++ });
@@ -894,7 +896,7 @@ function heroHtml(wrongN){
 function showHome(){
   topStats();
   const lessonsUsed = [...new Set(ITEMS.filter(o => !o.set).map(o => o.lesson))].sort((a,b) => a-b);
-  const wrongAll = ITEMS.filter(o => inLesson(o) && st.res[o.key] && !st.res[o.key].ok);
+  const wrongAll = ITEMS.filter(isWrong);
   const SETS = DATA.sets || [], setItems = l => ITEMS.filter(o => l.some(x => x.id === o.set));
   const tabs = [
     {id: 'gp', zh: '练习', vi: 'Luyện tập', n: CATS.filter(c => ITEMS.some(o => o.cat === c.id)).length + SETS.filter(x => x.group === 'gp').length, s: stats(ITEMS.filter(o => !o.set || (setInfo(o.set) || {}).group === 'gp'))},
@@ -1131,7 +1133,7 @@ function qType(o){
 const srcName = o => o.set ? (SET_SHORT[o.set] || setInfo(o.set).zh) : 'Ngữ pháp (上册)';
 function showWrong(){
   S = null;
-  const wrong = ITEMS.filter(o => inLesson(o) && st.res[o.key] && !st.res[o.key].ok);
+  const wrong = ITEMS.filter(isWrong);
   const groups = QTYPES.map(t => ({t, l: wrong.filter(o => qType(o) === t[0])})).filter(g => g.l.length);
   app.innerHTML = `<div class="toolbar"><span class="title"><span class="ico" aria-hidden="true">重</span><span class="zh">重做</span>Làm lại câu sai · chia theo dạng bài</span><button class="btn" id="back">← Trang chủ</button></div>
     <p class="hint" style="margin-top:0">${wrong.length ? `Có <b>${wrong.length}</b> câu làm sai. Chọn một dạng để làm lại riêng dạng đó, hoặc làm tất cả.` : 'Chưa có câu nào làm sai 🎉'}</p>
@@ -1162,7 +1164,7 @@ function showFlags(){
 /* ---------------- Session ---------------- */
 let S = null;
 function startSession(opt){
-  let list = opt.review ? ITEMS.filter(o => inLesson(o) && st.res[o.key] && !st.res[o.key].ok && (!opt.qtype || qType(o) === opt.qtype))
+  let list = opt.review ? ITEMS.filter(o => isWrong(o) && (!opt.qtype || qType(o) === opt.qtype))
            : opt.set ? ITEMS.filter(o => o.set === opt.set && (!opt.exam || o.exam === opt.exam) && (!opt.part || o.part === opt.part) && (!opt.pid || o.pid === opt.pid) && (!opt.kind || o.kind === opt.kind))
            : ITEMS.filter(o => o.cat === opt.cat && inLesson(o));
   S = {opt, base: list, list: [...list], i: 0, shuffle: false, onlyNew: false};
@@ -1182,7 +1184,7 @@ function render(){
   const o = S.list[S.i];
   app.innerHTML = `
     <div class="toolbar">
-      <span class="title" style="${S.opt.review || S.opt.search != null ? '' : catVars(S.opt.set ? setVar(S.opt.set) : S.opt.cat)}"><span class="ico" aria-hidden="true">${S.opt.search != null ? '搜' : S.opt.review ? '重' : S.opt.set ? SET_ICON[S.opt.set] : CAT_ICON[S.opt.cat]}</span><span class="zh">${cat.zh}</span>${cat.vi}${st.lesson!=='all' && !S.opt.set ?` · ${lessonName(st.lesson)}`:''}</span>
+      <span class="title" style="${S.opt.review || S.opt.search != null ? '' : catVars(S.opt.set ? setVar(S.opt.set) : S.opt.cat)}"><span class="ico" aria-hidden="true">${S.opt.search != null ? '搜' : S.opt.review ? '重' : S.opt.set ? SET_ICON[S.opt.set] : CAT_ICON[S.opt.cat]}</span><span class="zh">${cat.zh}</span>${cat.vi}${st.lesson!=='all' && !S.opt.set && !S.opt.review ?` · ${lessonName(st.lesson)}`:''}</span>
       <label class="tog"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> Trộn câu</label>
       <label class="tog"><input type="checkbox" id="onlynew" ${S.onlyNew?'checked':''}> Bỏ câu đã đúng</label>
       <button class="btn" id="back">${S.opt.search != null ? '← Kết quả tìm' : S.opt.review ? '← Câu sai' : isGram(S.opt.set) && S.opt.exam ? '← Về bài ngữ pháp' : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? '← Chọn đề' : '← Dạng bài'}</button>
