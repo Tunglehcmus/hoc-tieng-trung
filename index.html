@@ -365,9 +365,9 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
 .exam b{font-family:var(--head);font-size:20px;font-weight:700;color:var(--cc,var(--c-hsk))}
 .exam .bar{width:100%}
 .elist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px}
-.erow{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);text-align:left;position:relative;overflow:hidden}
+.erow{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);text-align:left;position:relative;overflow:hidden}
 .erow:hover{border-color:var(--cc,var(--c-hsk))}
-.erow .no{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--cc,var(--c-hsk));background:color-mix(in srgb,var(--cc,var(--c-hsk)) 14%,transparent)}
+.erow .no{width:40px;height:40px;padding:0 4px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--cc,var(--c-hsk));background:color-mix(in srgb,var(--cc,var(--c-hsk)) 14%,transparent)}
 .erow .tx{min-width:0;display:flex;flex-direction:column;gap:2px}
 .erow .tx b{font-family:var(--head);font-size:17px;font-weight:500;letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .erow .tx small{color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -376,7 +376,8 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
 .erow .pg{position:absolute;left:0;bottom:0;height:3px;display:flex;width:100%}
 .erow .pg i{display:block;height:100%} .erow .pg .ok{background:var(--ok)} .erow .pg .bad{background:var(--bad)}
 .erow.done{border-color:color-mix(in srgb,var(--ok) 55%,var(--line))}
-@media (max-width:600px){.elist{grid-template-columns:1fr} .erow{grid-template-columns:34px 1fr auto;gap:10px;padding:9px 11px} .erow .no{width:34px;height:34px;font-size:14px;border-radius:10px} .erow .tx b{font-size:15.5px}}
+.elist.wide .no{width:64px;font-size:14px} .elist.wide .tx b,.elist.wide .tx small{white-space:normal}
+@media (max-width:600px){.elist{grid-template-columns:1fr} .erow{grid-template-columns:auto 1fr auto;gap:10px;padding:9px 11px} .erow .no{width:34px;height:34px;font-size:14px;border-radius:10px} .erow .tx b{font-size:15.5px}}
 
 /* lock */
 .lockbar{display:flex;align-items:center;gap:12px;margin-top:18px;padding:8px 10px 8px 12px;background:var(--paper);border:1.5px solid var(--line);border-radius:999px;box-shadow:var(--shadow);width:fit-content;max-width:100%}
@@ -956,9 +957,9 @@ function showExams(id = 'hsk'){
   const x = setInfo(id), nums = examNums(id), N = nums.length;
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true">${SET_ICON[id]}</span><span class="zh">${x.zh}</span>${x.vi}</span><button class="btn" id="back">← Trang chủ</button></div>
     <p class="hint" style="margin-top:0">${id === 'hsk8' ? 'Sách 《HSK 帮你顺利通8级之语法篇》: 25 chương + 计时练习. Mỗi chương gồm ghi nhớ ngữ pháp tóm gọn và 汉语水平考试模拟试题 (có đáp án + 分析 của sách).' : isGram(id) ? 'Mỗi bài gồm phần tóm tắt ngữ pháp (dễ hiểu, chỉ giữ ý chính) và bài tập có đáp án. Chọn một bài để xem.' : isRead(id) ? 'Bài đọc trong sách ' + (id === 'read' ? '中级汉语阅读教程 II (第二版)' : x.zh) + ', chia theo bài. Mỗi câu hỏi hiện kèm bài đọc ở phía trên; chọn đáp án / đúng-sai thì máy chấm, câu trả lời viết thì so với đáp án sách rồi tự chấm.' : id === 'jc3' ? 'Bài tập sách 汉语教程 第三册（下）, chia theo bài (第十四～二十六课). Mỗi bài gồm 选词填空 (chọn từ cho sẵn điền vào chỗ trống) và 改错句 (sửa câu sai).' : id === 'dapei' ? 'Cụm từ và cách kết hợp của các từ mới trong sách 桥梁1, chia theo bài: điền từ vào cụm, chọn nghĩa của cụm, nghĩa của từ.' : id === 'dich' ? 'Câu ví dụ trong sách 桥梁1, chia theo bài. Dịch tiếng Việt → tiếng Trung, từ tô đỏ gạch chân bắt buộc phải dùng đúng.' : 'Mỗi đề gồm 8 câu (91–98), phần 书写 第一部分 · 完成句子.'}</p>
-    ${id === 'hsk8' ? `<div class="elist" style="${catVars(setVar(id))}">${nums.map(k => { const s = stats(ITEMS.filter(o => o.set === id && o.exam === k)), nm = examName(id, k), t = nm.replace(/^第\d+章\s*/, '');
-      return `<button class="erow ${s.done === s.total ? 'done' : ''}" data-exam="${k}" title="${esc(nm)}"><span class="no">${t === nm ? '⏱' : k}</span><span class="tx"><b>${t}</b><small>${examVi(id, k)}</small></span><span class="ct">${s.done}/${s.total}${s.done ? `<em>✓ ${s.ok}</em>` : ''}</span><span class="pg"><i class="ok" style="width:${s.ok/s.total*100}%"></i><i class="bad" style="width:${s.bad/s.total*100}%"></i></span></button>`; }).join('')}</div>` : ''}
-    <div class="exams" style="${catVars(setVar(id))}${id === 'hsk8' ? ';display:none' : ''}">${id === 'hsk8' ? '' : nums.map(k => { const l = ITEMS.filter(o => o.set === id && o.exam === k); const s = stats(l);
+    ${['hsk8', 'ngf'].includes(id) ? `<div class="elist${id === 'ngf' ? ' wide' : ''}" style="${catVars(setVar(id))}">${nums.map(k => { const s = stats(ITEMS.filter(o => o.set === id && o.exam === k)), nm = examName(id, k), sec = (nm.match(/^([\d.]+)\s+/) || [])[1], t = sec ? nm.slice(sec.length).trim() : nm.replace(/^第\d+章\s*/, '');
+      return `<button class="erow ${s.done === s.total ? 'done' : ''}" data-exam="${k}" title="${esc(nm)}"><span class="no">${sec || (t === nm ? '⏱' : k)}</span><span class="tx"><b>${t}</b><small>${examVi(id, k)}</small></span><span class="ct">${s.done}/${s.total}${s.done ? `<em>✓ ${s.ok}</em>` : ''}</span><span class="pg"><i class="ok" style="width:${s.ok/s.total*100}%"></i><i class="bad" style="width:${s.bad/s.total*100}%"></i></span></button>`; }).join('')}</div>` : ''}
+    <div class="exams" style="${catVars(setVar(id))}${['hsk8', 'ngf'].includes(id) ? ';display:none' : ''}">${['hsk8', 'ngf'].includes(id) ? '' : nums.map(k => { const l = ITEMS.filter(o => o.set === id && o.exam === k); const s = stats(l);
       return `<button class="exam" data-exam="${k}"><b>${examName(id, k)}</b><span style="font-weight:800">${examVi(id, k)}</span>
         <span class="bar"><i class="ok" style="width:${s.ok/s.total*100}%"></i><i class="bad" style="width:${s.bad/s.total*100}%"></i></span>
         <span class="meta"><span>${s.done}/${s.total} câu</span>${s.done ? `<span>Đúng ${s.ok}</span>` : ''}</span></button>`; }).join('')}</div>
