@@ -156,6 +156,12 @@ h2.h-book .bk small{font-size:12px;font-weight:600;color:var(--muted);margin-lef
 .gparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .gparts .btn{display:grid;text-align:left;border-radius:16px;padding:10px 14px} .gparts .btn small{color:var(--muted);font-weight:700}
 .gparts .btn.done{border-color:var(--cc)}
+.dictbox{margin:18px 0 6px;padding:14px 16px 16px;border:2px solid var(--cc);border-radius:22px;background:linear-gradient(135deg,var(--tt),transparent 75%);box-shadow:0 6px 22px -12px var(--cc)}
+.dictbox .dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px} .dictbox .dh b{font-size:19px} .dictbox .dh b .zh{font-family:var(--zh);font-size:22px;color:var(--cc)}
+.dictbox .dh small{color:var(--muted);font-weight:700} .dictbox .badge{background:var(--cc);color:var(--on-accent);font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
+.dictbox .dsubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.dictbox .dsubs .btn{display:grid;text-align:left;border-radius:16px;padding:10px 14px;background:var(--paper)} .dictbox .dsubs .btn .zh{font-family:var(--zh);font-size:19px}
+.dictbox .dsubs .btn small{color:var(--muted);font-weight:700} .dictbox .dsubs .btn.done{border-color:var(--cc)}
 @media (max-width:600px){.gnote{padding:12px 12px} .gtab{font-size:13px} .gtab th,.gtab td{padding:4px 5px} .gtab th{font-size:14px;white-space:normal} .gtab td.y,.gtab td.n{width:auto} .gtab td.zh b{white-space:nowrap} .toolbar .title.gt .zh{display:block}}
 .htabs{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 60px);z-index:4;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:18px -4px 4px;padding:8px 4px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px)}
 .htabs::-webkit-scrollbar{display:none}
@@ -754,15 +760,29 @@ function showGram(k, id = 'ngf'){
   const x = setInfo(id), all = ITEMS.filter(o => o.set === id && o.exam === k);
   const parts = [...new Set(all.map(o => o.part))];
   app.innerHTML = `<div class="toolbar"><span class="title gt" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true">${SET_ICON[id]}</span><span class="zh">${examName(id, k)}</span>${examVi(id, k)}</span><button class="btn" id="back">← Chọn bài</button></div>
+    ${dictBox(id, k, all)}
     <section class="gnote" style="${catVars(setVar(id))}"><h3>${isLsn(id) ? '🎧 Cách luyện nghe' : '📖 Ghi nhớ ngữ pháp'}</h3>${(x.notes || {})[k] || ''}</section>
     <h2><span class="zh">练习</span> Bài tập (có đáp án)</h2>
-    <div class="cl gparts" style="${catVars(setVar(id))}">${parts.map(p => { const l = all.filter(o => o.part === p), s = stats(l);
+    <div class="cl gparts" style="${catVars(setVar(id))}">${parts.filter(p => !(isLsn(id) && p === 'dict')).map(p => { const l = all.filter(o => o.part === p), s = stats(l);
       return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}"><span>${esc(((x.parts || {})[k] || {})[p] || p)}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="allg">Làm cả bài (${all.length} câu)</button></div>`;
   $('#back').onclick = () => showExams(id);
   $('#allg').onclick = () => startSession({set: id, exam: k});
   app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => startSession({set: id, exam: k, part: b.dataset.part}));
+  app.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => startSession({set: id, exam: k, part: 'dict', sp: b.dataset.sp}));
   window.scrollTo(0, 0);
+}
+// listening set: all 听写 (cloze dictation) of the lesson in one highlighted box, one button per 课文 (its 3 versions)
+function dictBox(id, k, all){
+  if (!isLsn(id)) return '';
+  const l = all.filter(o => o.part === 'dict'); if (!l.length) return '';
+  const sps = [...new Set(l.map(o => o.sp))], s = stats(l);
+  return `<section class="dictbox" style="${catVars(setVar(id))}">
+    <div class="dh"><span class="badge">★ Ưu tiên</span><b><span class="zh">听写</span> Nghe – điền đục lỗ</b>
+      <small>${sps.length} 课文 × 3 lần · đã làm ${s.done}/${s.total}${s.done ? ` · đúng hết ${s.ok}` : ''}</small></div>
+    <div class="dsubs">${sps.map(sp => { const m = l.filter(o => o.sp === sp), t = stats(m);
+      return `<button class="btn ${t.done === t.total ? 'done' : ''}" data-sp="${sp}"><span class="zh">${esc(m[0].ptitle || sp)}</span><small>3 lần · đã làm ${t.done}/${t.total}${t.done ? ` · ✓ ${t.ok}` : ''}</small></button>`; }).join('')}</div>
+    <div class="row"><button class="btn primary" data-part="dict">Làm tất cả 听写 (${l.length} bài)</button></div></section>`;
 }
 function showReadLesson(k, id = 'read'){
   S = null;
@@ -1182,7 +1202,7 @@ function showFlags(){
 let S = null;
 function startSession(opt){
   let list = opt.review ? ITEMS.filter(o => isWrong(o) && (!opt.qtype || qType(o) === opt.qtype))
-           : opt.set ? ITEMS.filter(o => o.set === opt.set && (!opt.exam || o.exam === opt.exam) && (!opt.part || o.part === opt.part) && (!opt.pid || o.pid === opt.pid) && (!opt.kind || o.kind === opt.kind))
+           : opt.set ? ITEMS.filter(o => o.set === opt.set && (!opt.exam || o.exam === opt.exam) && (!opt.part || o.part === opt.part) && (!opt.pid || o.pid === opt.pid) && (!opt.sp || o.sp === opt.sp) && (!opt.kind || o.kind === opt.kind))
            : ITEMS.filter(o => o.cat === opt.cat && inLesson(o));
   S = {opt, base: list, list: [...list], i: 0, shuffle: false, onlyNew: false};
   const firstUndone = S.list.findIndex(o => !st.res[o.key]);
