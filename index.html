@@ -727,7 +727,7 @@ $('#theme').onclick = () => {
   st.theme = document.documentElement.dataset.theme; save();
 };
 if (st.theme) document.documentElement.dataset.theme = st.theme;
-$('#home').onclick = () => showHome();
+$('#home').onclick = () => { try { localStorage.removeItem('yx-hfolder'); } catch(e){} showHome(); };   // logo = main page (closes an open folder)
 $('#home').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); showHome(); } };
 $('#lockbtn').onclick = openLock;
 $('#searchbtn').onclick = () => showSearch();
@@ -803,6 +803,23 @@ function showReadLesson(k, id = 'read'){
   $('#alll').onclick = () => startSession({set: id, exam: k});
   app.querySelectorAll('[data-kind]').forEach(b => b.onclick = () => startSession({set: id, exam: k, pid: b.dataset.pid, kind: b.dataset.kind}));
   window.scrollTo(0, 0);
+}
+// home-tab folders: one card that opens a sub-list of set cards (tab 复习 → "Nghe TC1" = the 3 listening sets)
+const FOLDERS = [{id: 'ngtc1', tab: 'add', zh: 'Nghe TC1', vi: '', ico: '🎧', v: 'dapei', sets: ['tl', 'h4l', 'xl4']}];
+function folderCard(f){
+  const sets = f.sets.filter(setInfo); const s = stats(ITEMS.filter(o => sets.includes(o.set)));
+  return `<button class="card" data-folder="${f.id}" style="${catVars(f.v)}" title="Mở mục ${esc(f.zh)}: ${sets.map(id => esc(setInfo(id).zh)).join(' · ')}">
+    <span class="ico" aria-hidden="true">${f.ico}</span><span class="zh">${f.zh}</span>${f.vi ? `<span class="vi">${f.vi}</span>` : ''}
+    ${s.total && s.done === s.total ? '<span class="done-badge" title="Đã làm xong">🎋</span>' : ''}
+    <span class="bar"><i class="ok" style="width:${s.total ? s.ok/s.total*100 : 0}%"></i><i class="bad" style="width:${s.total ? s.bad/s.total*100 : 0}%"></i></span>
+    <span class="meta"><span>${sets.length} mục · ${s.total} câu</span><span>Đã làm ${s.done}</span>${s.done?`<span>Đúng ${Math.round(s.ok/s.done*100)}%</span>`:''}</span>
+  </button>`;
+}
+// set cards of a tab, with each folder's sets replaced by the folder card (at the place of its first set)
+function tabCards(tabId, sets){
+  const seen = new Set();
+  return sets.map(x => { const f = FOLDERS.find(f => f.tab === tabId && f.sets.includes(x.id)); if (!f) return setCard(x);
+    if (seen.has(f.id)) return ''; seen.add(f.id); return folderCard(f); }).join('');
 }
 function setCard(x){
   const list = ITEMS.filter(o => o.set === x.id); const s = stats(list); const v = setVar(x.id);
@@ -937,10 +954,12 @@ function showHome(){
   const tabs = [
     {id: 'gp', zh: '练习', vi: 'Luyện tập', n: CATS.filter(c => ITEMS.some(o => o.cat === c.id)).length + SETS.filter(x => x.group === 'gp').length, s: stats(ITEMS.filter(o => !o.set || (setInfo(o.set) || {}).group === 'gp'))},
     ...[['add', '复习', 'Ôn tập', x => !x.group], ['order', '整理句子', 'Sắp xếp câu', x => x.group === 'order'], ['read', '阅读', 'Đọc hiểu', x => x.group === 'read'], ['gram', '语法讲解与练习', 'Ngữ pháp & luyện tập', x => x.group === 'gram']]
-      .map(([id, zh, vi, f]) => { const sets = SETS.filter(f); return {id, zh, vi, sets, n: sets.length, s: stats(setItems(sets))}; })
+      .map(([id, zh, vi, f]) => { const sets = SETS.filter(f); const nf = FOLDERS.filter(g => g.tab === id && sets.some(x => g.sets.includes(x.id))).length;
+        return {id, zh, vi, sets, n: sets.filter(x => !FOLDERS.some(g => g.tab === id && g.sets.includes(x.id))).length + nf, s: stats(setItems(sets))}; })
   ].filter(t => t.n);
   let tab = 'gp'; try { tab = localStorage.getItem('yx-htab') || 'gp'; } catch(e){}
   if (!tabs.some(t => t.id === tab)) tab = 'gp';
+  let fold = null; try { fold = FOLDERS.find(f => f.id === localStorage.getItem('yx-hfolder') && f.tab === tab) || null; } catch(e){}
   app.innerHTML = `
     ${heroHtml(wrongAll.length)}
     <form class="searchbox" id="homesearch" role="search"><input id="hq" type="search" autocomplete="off" placeholder="Tìm câu hỏi theo từ khoá, vd: 把, 了, 比较, 北京…" aria-label="Tìm câu hỏi"><kbd>/</kbd></form>
@@ -963,7 +982,9 @@ function showHome(){
       </button>`}).join('')}</div>
     ${SETS.some(x => x.group === 'gp') ? `<h2 class="h-book"><span class="zh">练习</span><span>Bài tập thuộc giáo trình</span><span class="bk">《HSK 帮你顺利通8级之语法篇》</span></h2>
     <div class="grid cmp">${SETS.filter(x => x.group === 'gp').map(setCard).join('')}</div>` : ''}`
-    : `<div class="grid cmp">${(tabs.find(t => t.id === tab) || {sets: []}).sets.map(setCard).join('')}</div>`}
+    : fold ? `<div class="toolbar"><span class="title" style="${catVars(fold.v)}"><span class="ico" aria-hidden="true">${fold.ico}</span><span class="zh">${fold.zh}</span>${fold.vi || ''}</span><button class="btn" id="folderback">← Quay lại</button></div>
+    <div class="grid cmp">${fold.sets.map(setInfo).filter(Boolean).map(setCard).join('')}</div>`
+    : `<div class="grid cmp">${tabCards(tab, (tabs.find(t => t.id === tab) || {sets: []}).sets)}</div>`}
     <div class="row" style="margin-top:18px">
       <button class="btn" id="review" ${wrongAll.length ? '' : 'disabled'}>Làm lại câu sai (${wrongAll.length})</button>
       <button class="btn" id="flags">Câu đã đánh dấu lỗi (${Object.keys(st.flags).length})</button>
@@ -972,7 +993,10 @@ function showHome(){
     <p class="foot">Nguồn: 《现代汉语实用语法分析》(第二版·上册), 朱庆明 编著 — dữ liệu chuyển từ bản scan bằng OCR nên có thể còn sót lỗi chữ.
       Gặp câu sai đề, bấm <b>⚑ Báo lỗi</b> để đánh dấu, rồi xem lại theo số trang sách.<br>
       Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>1</kbd>–<kbd>9</kbd> chọn từ, <kbd>⌫</kbd> bỏ từ cuối (bài sắp xếp) · <kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>←</kbd> <kbd>→</kbd> chuyển câu.</p>`;
-  app.querySelectorAll('#htabs .htab').forEach(b => b.onclick = () => { try { localStorage.setItem('yx-htab', b.dataset.tab); } catch(e){} const y = window.scrollY; showHome(); window.scrollTo(0, y); });
+  const setFold = v => { try { v ? localStorage.setItem('yx-hfolder', v) : localStorage.removeItem('yx-hfolder'); } catch(e){} };
+  app.querySelectorAll('.card[data-folder]').forEach(b => b.onclick = () => { setFold(b.dataset.folder); showHome(); });
+  const fb = $('#folderback'); if (fb) fb.onclick = () => { setFold(null); showHome(); };
+  app.querySelectorAll('#htabs .htab').forEach(b => b.onclick = () => { setFold(null); try { localStorage.setItem('yx-htab', b.dataset.tab); } catch(e){} const y = window.scrollY; showHome(); window.scrollTo(0, y); });
   app.querySelectorAll('#lessons .chip').forEach(b => b.onclick = () => { st.lesson = b.dataset.l; save(); showHome(); });
   app.querySelectorAll('.card[data-cat]').forEach(b => b.onclick = () => startSession({cat: b.dataset.cat}));
   app.querySelectorAll('.card[data-set]').forEach(b => b.onclick = () => setInfo(b.dataset.set).exams ? showExams(b.dataset.set) : startSession({set: b.dataset.set}));
