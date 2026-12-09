@@ -1026,7 +1026,7 @@ function showHome(){
     </div>
     <p class="foot">Nguồn: 《现代汉语实用语法分析》(第二版·上册), 朱庆明 编著 — dữ liệu chuyển từ bản scan bằng OCR nên có thể còn sót lỗi chữ.
       Gặp câu sai đề, bấm <b>⚑ Báo lỗi</b> để đánh dấu, rồi xem lại theo số trang sách.<br>
-      Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>1</kbd>–<kbd>9</kbd> chọn từ, <kbd>⌫</kbd> bỏ từ cuối (bài sắp xếp) · <kbd>Enter</kbd> kiểm tra / câu tiếp · <kbd>←</kbd> <kbd>→</kbd> chuyển câu.</p>`;
+      Phím tắt: <kbd>A</kbd>–<kbd>D</kbd> chọn đáp án · <kbd>1</kbd>–<kbd>9</kbd> chọn từ, <kbd>⌫</kbd> bỏ từ cuối (bài sắp xếp) · <kbd>Enter</kbd> kiểm tra / câu tiếp (thẻ từ: lật thẻ) · <kbd>←</kbd> <kbd>→</kbd> chuyển câu.</p>`;
   const setFold = v => { try { v ? localStorage.setItem('yx-hfolder', v) : localStorage.removeItem('yx-hfolder'); } catch(e){} };
   app.querySelectorAll('.card[data-folder]').forEach(b => b.onclick = () => { setFold(b.dataset.folder); showHome(); });
   const fb = $('#folderback'); if (fb) fb.onclick = () => { setFold(null); showHome(); };
@@ -1992,6 +1992,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Backspace' && ORD.key === o.key && ORD.seq.length && !(st.res[o.key] && st.res[o.key].seq)) { ORD.seq.pop(); renderQ(o); e.preventDefault(); return; }
     if (e.key === 'Enter' && !(st.res[o.key] && st.res[o.key].seq) && ORD.key === o.key && orderFull(o, ORD.seq, true)) { orderCheck(o, false); e.preventDefault(); return; }
   }
+  if (o.cat === 'card' && e.key === 'Enter') { const fc = $('#fc'); if (fc) fc.click(); e.preventDefault(); return; }   // flashcard: Enter flips like a click (→ still goes to the next card)
   if ((o.cat === 'pos' || o.cat === 'choice') && ('ABCD'.includes(k) && k.length === 1 || map[k]) && (o.cat === 'pos' || !o.options || o.options[map[k] || k] != null)) { answerChoice(o, map[k] || k); e.preventDefault(); }   // 3-option questions ignore D
   else if (e.key === 'ArrowRight' || e.key === 'Enter') { if (S.i < S.list.length-1) go(1); e.preventDefault(); }
   else if (e.key === 'ArrowLeft') { go(-1); e.preventDefault(); }
