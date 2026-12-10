@@ -1310,7 +1310,8 @@ function render(){
       <span class="pos">Câu ${S.i+1} / ${S.list.length}</span>
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
-    <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>`
+    <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>
+    ${S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   $('#back').onclick = S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   $('#shuf').onchange = e => { S.shuffle = e.target.checked; applyFilters(); };
@@ -1319,8 +1320,17 @@ function render(){
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => S.i < S.list.length-1 ? go(1) : showHome();
   app.querySelectorAll('.dot').forEach(b => b.onclick = () => { S.i = +b.dataset.k; render(); });
+  const rw = $('#redowrong'); if (rw) rw.onclick = redoWrong;
   renderQ(o);
   $('.dot.cur')?.scrollIntoView({block:'nearest'});
+}
+// anh 2026-12-10: redo every wrong question of the open part at once — their results are cleared and the
+// session narrows to just them (the ★ stays; untick/tick a filter box to get the whole part back)
+function redoWrong(){
+  const l = S.list.filter(isWrong); if (!l.length) return;
+  l.forEach(o => delete st.res[o.key]);
+  FC.key = MUL.key = CZ.key = PK.key = ORD.key = null;
+  save(); S.list = l; S.i = 0; render(); window.scrollTo({top: 0});
 }
 function go(d){ S.i = Math.max(0, Math.min(S.list.length-1, S.i+d)); render(); window.scrollTo({top:0}); }
 
