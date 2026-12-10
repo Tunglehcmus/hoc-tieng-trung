@@ -333,11 +333,14 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .diff ins{color:var(--ok);text-decoration:none;background:var(--ok-soft);border-radius:3px}
 .nav{display:flex;align-items:center;gap:10px;margin-top:16px}
 .nav .pos{margin:0 auto;color:var(--muted);font-size:13px;font-weight:700}
-.dots{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px;max-height:136px;overflow:auto;padding:3px}
+.dots{display:flex;flex-wrap:wrap;gap:7px 5px;margin-top:14px;max-height:150px;overflow:auto;padding:8px 7px 3px 3px}
 .dot{width:32px;height:28px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:11px;font-weight:700;color:var(--muted)}
 .dot.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .dot.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
 .dot.cur{outline:2.5px solid var(--gold);outline-offset:1px}
+.dot.miss{position:relative}
+.dot.miss::after{content:'★';position:absolute;top:-7px;right:-6px;font-size:12px;line-height:1;color:#e0a100;text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
+.qmeta .miss{color:#b07d00;background:#fff4cc;border-color:#e0b84a}
 .empty{padding:40px 20px;text-align:center;color:var(--muted);font-weight:700;display:flex;flex-direction:column;align-items:center;gap:10px}
 .empty .pd{width:110px}
 kbd{font:11px var(--ui);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;background:var(--paper)}
@@ -537,7 +540,13 @@ let st = load();
 })();
 function load(){ try { return JSON.parse(localStorage.getItem(STORE)) || {} } catch(e){ return {} } }
 function save(){ stampChanges(); try { localStorage.setItem(STORE, JSON.stringify(st)) } catch(e){} schedulePush(); }
-st.res = st.res || {}; st.flags = st.flags || {}; st.lesson = st.lesson ?? 'all'; st.del = st.del || {};
+st.res = st.res || {}; st.flags = st.flags || {};
+/* anh 2026-12-10: a question answered wrong once keeps a ★ even after it is redone correctly.
+   Stored as st.res['!w:' + key] so it syncs like a result and survives "Làm lại" (which deletes only the key itself). */
+const MISS = k => '!w:' + k;
+const everWrong = k => !!st.res[MISS(k)] || (st.res[k] && st.res[k].ok === false);
+for (const k of Object.keys(st.res)) if (k[0] !== '!' && st.res[k] && st.res[k].ok === false && !st.res[MISS(k)]) st.res[MISS(k)] = {t: st.res[k].t || Date.now()};   // results saved before the ★ existed
+st.lesson = st.lesson ?? 'all'; st.del = st.del || {};
 
 /* ---- account sync (Cloudflare Worker + D1, ID + password) ----
    every result carries u = time it last changed; a removed result leaves st.del[key] = time.
@@ -611,7 +620,7 @@ async function cfSync(){
 function openAccount(){
   if ($('#lockdlg')) return;
   const d = document.createElement('div'); d.id = 'lockdlg'; d.className = 'lockdlg';
-  const n = Object.keys(st.res).length;
+  const n = Object.keys(st.res).filter(k => k[0] !== '!').length;
   d.innerHTML = acc
     ? `<div class="lockcard acccard" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="face">${panda('happy')}</div>
         <div class="lockt" id="lockt">Tài khoản</div><div class="who">${esc(acc.id)}</div>
@@ -1299,7 +1308,7 @@ function render(){
       <span class="pos">Câu ${S.i+1} / ${S.list.length}</span>
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
-    <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>`
+    <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   $('#back').onclick = S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.review ? showWrong : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   $('#shuf').onchange = e => { S.shuffle = e.target.checked; applyFilters(); };
@@ -1329,7 +1338,7 @@ function metaLine(o){
     : o.exam ? `<span class="tag">HSK5 · ${SET_SHORT[o.set] || ''} · Đề ${o.exam}</span><span class="tag">书写 · 完成句子</span><span>Câu ${o.num}</span>`
     : `<span class="tag">${lessonName(o.lesson)}</span><span class="tag">${o.section}</span>
     ${o.sub?`<span class="tag" style="font-family:var(--zh)">${esc(o.sub)}</span>`:''}<span>Câu (${o.num}) · trang sách ${o.bookPage}</span>`;
-  return `<div class="qmeta">${head}
+  return `<div class="qmeta">${head}${everWrong(o.key) ? '<span class="tag miss" title="Bạn từng làm sai câu này — để ý kỹ">★ Từng sai</span>' : ''}
     <button class="flag ${st.flags[o.key]?'on':''}" id="flag" title="Đánh dấu câu bị lỗi chữ / sai đề">⚑ ${st.flags[o.key]?'Đã báo lỗi':'Báo lỗi'}</button></div>
     ${typeof st.flags[o.key] === 'string' ? `<div class="hint" style="margin:-4px 0 8px;color:var(--bad)">⚑ Ghi chú lỗi: ${esc(st.flags[o.key])}</div>` : ''}`;
 }
@@ -1341,8 +1350,11 @@ function bindFlag(o){
       if (n === null) return; st.flags[o.key] = n.trim() || 1; }
     save(); renderQ(o); };
 }
-function record(o, ok, extra){ st.res[o.key] = Object.assign({ok, t: Date.now()}, extra || {}); save(); topStats();
-  const dot = app.querySelector('.dot.cur'); if (dot) dot.className = 'dot cur ' + (ok ? 'ok' : 'bad'); }
+function record(o, ok, extra){ st.res[o.key] = Object.assign({ok, t: Date.now()}, extra || {});
+  if (!ok) st.res[MISS(o.key)] = {t: Date.now()};
+  else if (extra && extra.self) delete st.res[MISS(o.key)];   // "tự chấm đúng": the learner's own arrangement was right after all
+  save(); topStats();
+  const dot = app.querySelector('.dot.cur'); if (dot) { dot.className = 'dot cur ' + (ok ? 'ok' : 'bad') + (everWrong(o.key) ? ' miss' : ''); dot.title = everWrong(o.key) ? 'Câu này bạn từng làm sai' : ''; } }
 
 /* ---- password gate: without it the page is view-only (questions, no answers) ---- */
 const PASS_HASH = '364befe7';  // FNV-1a hash of the password, not the password itself
