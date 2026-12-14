@@ -282,7 +282,8 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .xp .lb{margin-top:10px}.xp .lb:first-child{margin-top:0}
 .xp .zh,.xp b.zh{font-family:var(--zh);font-size:18px;font-weight:600}
 .stem .py{font:700 15px var(--ui);color:var(--muted);margin-left:6px}
-.rpsg{border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:12px 14px;margin-bottom:12px}
+.rpsg{border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:12px 14px;margin-bottom:12px;position:relative}
+.gkmark{position:absolute;top:10px;right:12px;font-size:12px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;background:var(--bad);color:#fff}
 .rpsg .t{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
 .rpsg .t .tg{font:800 11px var(--ui);color:var(--cc,var(--muted));text-transform:uppercase;letter-spacing:.06em}
 .rpsg .t .zh{font-family:var(--zh);font-size:19px;font-weight:700}
@@ -857,6 +858,8 @@ function dictBox(id, k, all){
 let XCSP = '';   // fz · 选词填空: scope chosen in the dropdown ('' = all 3 units)
 let XCTAB = 'xc';   // tab: 'mc' = Trắc nghiệm (câu chọn A–E của 3 đơn nguyên), 'xc' = Điền chỗ trống
 function showFzXc(){ startSession(XCTAB === 'mc' ? Object.assign({set: 'fz', kind: 'choice', xc: true}, XCSP ? {exam: +XCSP} : {}) : Object.assign({set: 'fz', exam: 6, xc: true}, XCSP ? {sp: XCSP} : {})); }
+// anh 2026-12-14: passages marked "GK" (ôn giữa kỳ) in the top-right corner of their card
+const GK_PSG = new Set(['read:31-2', 'read:33-4', 'xl6:1-93-96']);
 function showReadLesson(k, id = 'read'){
   if (id === 'fz' && k === 6) return showFzXc();
   S = null;
@@ -865,7 +868,7 @@ function showReadLesson(k, id = 'read'){
   const groups = pids.map(pid => {
     const p = x.passages[pid], qs = all.filter(o => o.pid === pid);
     const kinds = [...new Set(qs.map(o => o.kind))];
-    return `<div class="rpsg"><div class="t"><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span></div><div class="cl">${kinds.map(kd => {
+    return `<div class="rpsg">${GK_PSG.has(id + ':' + pid) ? '<span class="gkmark" title="Bài ôn giữa kỳ">GK</span>' : ''}<div class="t"><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span></div><div class="cl">${kinds.map(kd => {
       const l = qs.filter(o => o.kind === kd), s = stats(l);
       return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${kd}"><span>${KIND_ICON[kd] || ''} ${l[0].grp || KIND_LB[kd] || kd}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div></div>`;
   }).join('');
