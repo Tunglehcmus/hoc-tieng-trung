@@ -236,7 +236,7 @@ button.mk:hover{transform:scale(1.15)}
 .opt.miss{border:2px dashed var(--ok)}
 .cz{font-family:var(--zh);font-size:19px;line-height:2.3;margin:6px 0 4px} .cz p{margin:0 0 6px} .cz .spk{font-family:var(--ui);font-size:15px;margin-right:4px}
 .czi{font:inherit;font-size:18px;line-height:1.35;height:1.75em;vertical-align:baseline;padding:0 6px;margin:0 2px;border:0;border-bottom:2px solid var(--cc,var(--accent));background:var(--tt,var(--accent-soft));border-radius:6px 6px 0 0;color:var(--ink);max-width:100%}
-.xcbar{margin:0 0 14px} .xcbar .row{gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0} .xcbar .lb{color:var(--muted);font-size:14px} .xcbar select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)} .xcbar .seg{display:inline-flex;gap:0} .xcbar .seg .btn:first-child{border-radius:10px 0 0 10px} .xcbar .seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px}
+.xcbar{margin:0 0 14px} .xcbar .row{gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0} .xcbar .lb{color:var(--muted);font-size:14px} .xcbar select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)} .xcbar .seg{display:inline-flex;gap:0} .xcbar .seg .btn:first-child{border-radius:10px 0 0 10px} .xcbar .seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px} .xctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 6px;overflow-x:auto} .xctabs button{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap} .xctabs button.on{color:var(--cc,var(--accent));border-bottom-color:var(--cc,var(--accent))} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px}
 .cz.xc{line-height:2.5} .czs{font:inherit;font-size:18px;min-width:5.2em;height:1.75em;padding:0 8px;margin:0 3px;border:0;border-bottom:2px dashed var(--muted);background:transparent;color:var(--ink);cursor:pointer;vertical-align:baseline;border-radius:6px 6px 0 0}
 .czs.on{border-bottom-style:solid;border-bottom-color:var(--cc,var(--accent));background:var(--tt,var(--accent-soft));font-weight:700} .czs.sel{outline:2px solid var(--cc,var(--accent));outline-offset:1px}
 .czbank{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px} .czw{font-family:var(--zh);font-size:20px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer} .czw:hover{border-color:var(--cc,var(--accent))} .czw.used{opacity:.3;cursor:default}
@@ -854,7 +854,8 @@ function dictBox(id, k, all){
     <div class="row"><button class="btn primary" data-part="dict">Làm tất cả 听写 (${l.length} bài)</button></div></section>`;
 }
 let XCSP = '';   // fz · 选词填空: scope chosen in the dropdown ('' = all 3 units)
-function showFzXc(){ startSession(Object.assign({set: 'fz', exam: 6}, XCSP ? {sp: XCSP} : {})); }
+let XCTAB = 'xc';   // tab: 'mc' = Trắc nghiệm (câu chọn A–E của 3 đơn nguyên), 'xc' = Điền chỗ trống
+function showFzXc(){ startSession(XCTAB === 'mc' ? Object.assign({set: 'fz', kind: 'choice', xc: true}, XCSP ? {exam: +XCSP} : {}) : Object.assign({set: 'fz', exam: 6, xc: true}, XCSP ? {sp: XCSP} : {})); }
 function showReadLesson(k, id = 'read'){
   if (id === 'fz' && k === 6) return showFzXc();
   S = null;
@@ -1321,7 +1322,7 @@ function applyFilters(){
 function render(){
   topStats();
   const cat = S.opt.search != null ? {zh:'搜索', vi:`Kết quả tìm «${esc(S.opt.search)}»`} : S.opt.review ? {zh: S.opt.star ? '★' : '重做', vi: (S.opt.star ? 'Ôn câu từng sai' : 'Làm lại câu sai') + (S.opt.qtype ? ' · ' + (QTYPES.find(t => t[0] === S.opt.qtype) || [, , , ''])[3] : '')} : S.opt.set ? Object.assign({}, setInfo(S.opt.set), S.opt.exam ? {vi: setInfo(S.opt.set).vi + ' · ' + (S.opt.set === 'sx' ? examName(S.opt.set, S.opt.exam) : examVi(S.opt.set, S.opt.exam))} : {}) : CATS.find(c => c.id === S.opt.cat);
-  const o = S.list[S.i], XC = S.opt.set === 'fz' && S.opt.exam === 6;
+  const o = S.list[S.i], XC = !!S.opt.xc;
   app.innerHTML = `
     <div class="toolbar">
       <span class="title" style="${S.opt.review || S.opt.search != null ? '' : catVars(S.opt.set ? setVar(S.opt.set) : S.opt.cat)}"><span class="ico" aria-hidden="true"${S.opt.search == null && !S.opt.review && S.opt.set ? icoVars(S.opt.set) : ''}>${S.opt.search != null ? '搜' : S.opt.review ? '重' : S.opt.set ? SET_ICON[S.opt.set] : CAT_ICON[S.opt.cat]}</span><span class="zh">${cat.zh}</span>${cat.vi}${st.lesson!=='all' && !S.opt.set && !S.opt.review ?` · ${lessonName(st.lesson)}`:''}</span>
@@ -1331,7 +1332,8 @@ function render(){
     </div>
     ${XC ? (() => { const done = S.base.filter(x => st.res[x.key]).length, ok = S.base.filter(x => st.res[x.key] && st.res[x.key].ok).length;
       return `<div class="xcbar"><div class="row"><span class="lb">Phạm vi bài</span><select id="xcsp">${[['', 'Tất cả 3 đơn nguyên'], ...[3, 4, 5].map(u => [String(u), examName('fz', u) + ' · ' + Object.values(setInfo('fz').passages || {}).filter(p => p.lesson === u).map(p => p.title).join(' · ')])].map(([v, t]) => `<option value="${v}" ${v === XCSP ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
-      <p class="hint">Câu lấy nguyên văn trong các bài đọc, bỏ trống một số từ. Số từ cho sẵn gấp đôi số chỗ trống, trong đó có nhiều từ dễ nhầm. Chạm một từ để điền vào chỗ trống đang chọn (hoặc chỗ trống đầu tiên), chạm chỗ đã điền để gỡ ra.</p>
+      <div class="xctabs">${[['mc', 'Trắc nghiệm'], ['xc', 'Điền chỗ trống']].map(([v, t]) => `<button class="${XCTAB === v ? 'on' : ''}" data-xctab="${v}">${t}</button>`).join('')}</div>
+      ${XCTAB === 'mc' ? `<p class="hint">Gom tất cả câu chọn đáp án (A, B, C, D…) của ${XCSP ? 'đơn nguyên đã chọn' : '3 đơn nguyên'}: chọn nghĩa đúng của từ và chọn đáp án đúng theo bài đọc. Bài đọc hiện ở trên mỗi câu.</p>` : `<p class="hint">Câu lấy nguyên văn trong các bài đọc, bỏ trống một số từ. Số từ cho sẵn gấp đôi số chỗ trống, trong đó có nhiều từ dễ nhầm. Chạm một từ để điền vào chỗ trống đang chọn (hoặc chỗ trống đầu tiên), chạm chỗ đã điền để gỡ ra.</p>`}
       <div class="row"><span class="seg"><button class="btn ${S.shuffle ? '' : 'primary'}" id="xcord">Theo thứ tự bài</button><button class="btn ${S.shuffle ? 'primary' : ''}" id="xcshuf">Trộn ngẫu nhiên</button></span><button class="btn" id="xcreset">Làm lại từ đầu</button></div>
       <div class="xcst">Câu ${o ? S.i + 1 : 0}/${S.list.length} · đã làm ${done} · đúng hoàn toàn ${ok}</div>
       <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div></div>`; })() : ''}
@@ -1349,6 +1351,7 @@ function render(){
   $('#back').onclick = S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   if (XC) {
     $('#back').onclick = () => showExams('fz');
+    app.querySelectorAll('[data-xctab]').forEach(b => b.onclick = () => { if (XCTAB === b.dataset.xctab) return; XCTAB = b.dataset.xctab; showFzXc(); });
     $('#xcsp').onchange = e => { XCSP = e.target.value; const sh = S.shuffle; showFzXc(); if (sh) { S.shuffle = true; applyFilters(); } };
     $('#xcord').onclick = () => { if (S.shuffle) { S.shuffle = false; applyFilters(); } };
     $('#xcshuf').onclick = () => { S.shuffle = true; applyFilters(); };
