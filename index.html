@@ -1110,7 +1110,7 @@ function showExams(id = 'hsk'){
       return `<button class="exam" data-exam="${k}"><b>${examName(id, k)}</b><span style="font-weight:800">${examVi(id, k)}</span>
         <span class="bar"><i class="ok" style="width:${s.ok/s.total*100}%"></i><i class="bad" style="width:${s.bad/s.total*100}%"></i></span>
         <span class="meta"><span>${s.done}/${s.total} ${isFC(id) ? 'thẻ' : 'câu'}</span>${s.done ? `<span>Đúng ${s.ok}</span>` : ''}</span></button>`; }).join('')}</div>
-    <div class="row" style="margin-top:16px"><button class="btn primary" id="allexams">${isFC(id) ? 'Ôn' : 'Làm'} cả ${id === 'fz' ? N - 1 : N} ${unitVi(id)} (${ITEMS.filter(o => o.set === id && o.part !== 'xc').length} ${isFC(id) ? 'thẻ' : 'câu'})</button>${id === 'jc3' ? `<button class="btn" data-part="xc">Chỉ 选词填空 (${ITEMS.filter(o => o.set === id && o.part === 'xc').length} câu)</button><button class="btn" data-part="gc">Chỉ 改错句 (${ITEMS.filter(o => o.set === id && o.part === 'gc').length} câu)</button>` : ''}</div>`;
+    <div class="row" style="margin-top:16px"><button class="btn primary" id="allexams">${isFC(id) ? 'Ôn' : 'Làm'} cả ${id === 'fz' ? N - 1 : N} ${unitVi(id)} (${ITEMS.filter(o => o.set === id && (id !== 'fz' || o.part !== 'xc')).length} ${isFC(id) ? 'thẻ' : 'câu'})</button>${id === 'jc3' ? `<button class="btn" data-part="xc">Chỉ 选词填空 (${ITEMS.filter(o => o.set === id && o.part === 'xc').length} câu)</button><button class="btn" data-part="gc">Chỉ 改错句 (${ITEMS.filter(o => o.set === id && o.part === 'gc').length} câu)</button>` : ''}</div>`;
   $('#back').onclick = showHome;
   app.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => isRead(id) ? showReadLesson(+b.dataset.exam, id) : hasParts(id) ? showGram(+b.dataset.exam, id) : isFC(id) ? startCards({set: id, exam: +b.dataset.exam}) : startSession({set: id, exam: +b.dataset.exam}));
   $('#allexams').onclick = () => isFC(id) ? startCards({set: id}) : startSession(id === 'fz' ? {set: id, xpart: 'xc'} : {set: id});
@@ -1384,7 +1384,7 @@ function redoWrong(){
 function go(d){ S.i = Math.max(0, Math.min(S.list.length-1, S.i+d)); render(); window.scrollTo({top:0}); }
 
 function metaLine(o){
-  const head = o.part === 'xc' ? `<span class="tag">发展汉语 阅读（下） · 选词填空</span><span class="tag">第${'三四五'[o.sp - 3]}单元 · ${esc(o.grp)}</span><span>Câu ${o.num} · ${czBlanks(o).length} chỗ trống · ${o.bank.length} từ cho sẵn</span>`
+  const head = o.set === 'fz' && o.part === 'xc' ? `<span class="tag">发展汉语 阅读（下） · 选词填空</span><span class="tag">第${'三四五'[o.sp - 3]}单元 · ${esc(o.grp)}</span><span>Câu ${o.num} · ${czBlanks(o).length} chỗ trống · ${o.bank.length} từ cho sẵn</span>`
     : isRead(o.set) ? `<span class="tag">${{read: '阅读教程 II', read2: '高级阅读 I', xl6: 'HSK6 阅读', fz: '发展汉语 阅读（下）'}[o.set] || ''} · ${examName(o.set, o.exam)}</span><span class="tag">${(passageOf(o) || {}).text === '' ? '' : psgTag(passageOf(o) || {}) + ' · '}${o.grp || KIND_LB[o.kind] || ''}</span><span>Câu (${o.num})</span>`
     : o.set === 'sw3' ? `<span class="tag">商务致胜3 · ${examName(o.set, o.exam)}</span><span class="tag">${esc(o.grp)}</span><span>Câu ${o.num}</span>`
     : o.set === 'jc3' ? `<span class="tag">汉语教程3下 · ${examName(o.set, o.exam)}</span><span class="tag">${o.part === 'gc' ? '改错句 · Sửa câu sai' : '选词填空' + (o.sec ? ' ' + o.sec : '') + ' · Chọn từ điền'}</span><span>Câu (${o.num})</span>`
