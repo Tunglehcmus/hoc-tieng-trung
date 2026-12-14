@@ -236,6 +236,7 @@ button.mk:hover{transform:scale(1.15)}
 .opt.miss{border:2px dashed var(--ok)}
 .cz{font-family:var(--zh);font-size:19px;line-height:2.3;margin:6px 0 4px} .cz p{margin:0 0 6px} .cz .spk{font-family:var(--ui);font-size:15px;margin-right:4px}
 .czi{font:inherit;font-size:18px;line-height:1.35;height:1.75em;vertical-align:baseline;padding:0 6px;margin:0 2px;border:0;border-bottom:2px solid var(--cc,var(--accent));background:var(--tt,var(--accent-soft));border-radius:6px 6px 0 0;color:var(--ink);max-width:100%}
+.xcbar{margin:0 0 14px} .xcbar .row{gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0} .xcbar .lb{color:var(--muted);font-size:14px} .xcbar select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)} .xcbar .seg{display:inline-flex;gap:0} .xcbar .seg .btn:first-child{border-radius:10px 0 0 10px} .xcbar .seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px}
 .cz.xc{line-height:2.5} .czs{font:inherit;font-size:18px;min-width:5.2em;height:1.75em;padding:0 8px;margin:0 3px;border:0;border-bottom:2px dashed var(--muted);background:transparent;color:var(--ink);cursor:pointer;vertical-align:baseline;border-radius:6px 6px 0 0}
 .czs.on{border-bottom-style:solid;border-bottom-color:var(--cc,var(--accent));background:var(--tt,var(--accent-soft));font-weight:700} .czs.sel{outline:2px solid var(--cc,var(--accent));outline-offset:1px}
 .czbank{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px} .czw{font-family:var(--zh);font-size:20px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer} .czw:hover{border-color:var(--cc,var(--accent))} .czw.used{opacity:.3;cursor:default}
@@ -852,17 +853,8 @@ function dictBox(id, k, all){
       return `<button class="btn ${t.done === t.total ? 'done' : ''}" data-sp="${sp}"><span class="zh">${esc(m[0].ptitle || sp)}</span><small>${m.length} lần · đã làm ${t.done}/${t.total}${t.done ? ` · ✓ ${t.ok}` : ''}</small></button>`; }).join('')}</div>
     <div class="row"><button class="btn primary" data-part="dict">Làm tất cả 听写 (${l.length} bài)</button></div></section>`;
 }
-function showFzXc(){   // fz · 选词填空: pick a unit (or all) then work through the sentences
-  S = null;
-  const all = ITEMS.filter(o => o.set === 'fz' && o.part === 'xc'), rows = [['', 'Tất cả 3 đơn nguyên', '全']].concat([3, 4, 5].map(u => [String(u), examName('fz', u), u]));
-  app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar('fz'))}"><span class="ico" aria-hidden="true"${icoVars('fz')}>${SET_ICON.fz}</span><span class="zh">选词填空</span>Chọn từ điền vào chỗ trống</span><button class="btn" id="back">← 发展汉语</button></div>
-    <p class="hint" style="margin-top:0">Câu lấy nguyên văn trong các bài đọc của 3 đơn nguyên, bỏ trống một số từ. Số từ cho sẵn gấp đôi số chỗ trống, trong đó có nhiều từ dễ nhầm. Chạm một từ để điền vào chỗ trống đang chọn (hoặc chỗ trống đầu tiên), chạm chỗ đã điền để gỡ ra. Làm xong có bản dịch tiếng Việt. Muốn trộn câu thì bật “Trộn câu” khi đang làm.</p>
-    <div class="elist" style="${catVars(setVar('fz'))}">${rows.map(([u, nm, no]) => { const l = all.filter(o => !u || o.sp === u), s = stats(l);
-      return `<button class="erow ${s.done === s.total ? 'done' : ''}" data-sp="${u}"><span class="no">${no}</span><span class="tx"><b>${esc(nm)}</b><small>${u ? esc(Object.values(setInfo('fz').passages || {}).filter(p => String(p.lesson) === u).map(p => p.title).join(' · ')) : 'Làm lần lượt cả 3 đơn nguyên'}</small></span><span class="ct">${s.done}/${s.total} câu${s.done ? `<em>✓ ${s.ok}</em>` : ''}</span><span class="pg"><i class="ok" style="width:${s.ok/s.total*100}%"></i><i class="bad" style="width:${s.bad/s.total*100}%"></i></span></button>`; }).join('')}</div>`;
-  $('#back').onclick = () => showExams('fz');
-  app.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => startSession(Object.assign({set: 'fz', exam: 6}, b.dataset.sp ? {sp: b.dataset.sp} : {})));
-  window.scrollTo(0, 0);
-}
+let XCSP = '';   // fz · 选词填空: scope chosen in the dropdown ('' = all 3 units)
+function showFzXc(){ startSession(Object.assign({set: 'fz', exam: 6}, XCSP ? {sp: XCSP} : {})); }
 function showReadLesson(k, id = 'read'){
   if (id === 'fz' && k === 6) return showFzXc();
   S = null;
@@ -1329,14 +1321,20 @@ function applyFilters(){
 function render(){
   topStats();
   const cat = S.opt.search != null ? {zh:'搜索', vi:`Kết quả tìm «${esc(S.opt.search)}»`} : S.opt.review ? {zh: S.opt.star ? '★' : '重做', vi: (S.opt.star ? 'Ôn câu từng sai' : 'Làm lại câu sai') + (S.opt.qtype ? ' · ' + (QTYPES.find(t => t[0] === S.opt.qtype) || [, , , ''])[3] : '')} : S.opt.set ? Object.assign({}, setInfo(S.opt.set), S.opt.exam ? {vi: setInfo(S.opt.set).vi + ' · ' + (S.opt.set === 'sx' ? examName(S.opt.set, S.opt.exam) : examVi(S.opt.set, S.opt.exam))} : {}) : CATS.find(c => c.id === S.opt.cat);
-  const o = S.list[S.i];
+  const o = S.list[S.i], XC = S.opt.set === 'fz' && S.opt.exam === 6;
   app.innerHTML = `
     <div class="toolbar">
       <span class="title" style="${S.opt.review || S.opt.search != null ? '' : catVars(S.opt.set ? setVar(S.opt.set) : S.opt.cat)}"><span class="ico" aria-hidden="true"${S.opt.search == null && !S.opt.review && S.opt.set ? icoVars(S.opt.set) : ''}>${S.opt.search != null ? '搜' : S.opt.review ? '重' : S.opt.set ? SET_ICON[S.opt.set] : CAT_ICON[S.opt.cat]}</span><span class="zh">${cat.zh}</span>${cat.vi}${st.lesson!=='all' && !S.opt.set && !S.opt.review ?` · ${lessonName(st.lesson)}`:''}</span>
-      <label class="tog"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> Trộn câu</label>
-      <label class="tog"><input type="checkbox" id="onlynew" ${S.onlyNew?'checked':''}> Bỏ câu đã đúng</label>
-      <button class="btn" id="back">${S.opt.search != null ? '← Kết quả tìm' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
+      ${XC ? '' : `<label class="tog"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> Trộn câu</label>
+      <label class="tog"><input type="checkbox" id="onlynew" ${S.onlyNew?'checked':''}> Bỏ câu đã đúng</label>`}
+      <button class="btn" id="back">${XC ? '← 发展汉语' : S.opt.search != null ? '← Kết quả tìm' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
     </div>
+    ${XC ? (() => { const done = S.base.filter(x => st.res[x.key]).length, ok = S.base.filter(x => st.res[x.key] && st.res[x.key].ok).length;
+      return `<div class="xcbar"><div class="row"><span class="lb">Phạm vi ôn</span><select id="xcsp">${[['', 'Tất cả 3 đơn nguyên'], ...[3, 4, 5].map(u => [String(u), examName('fz', u) + ' · ' + Object.values(setInfo('fz').passages || {}).filter(p => p.lesson === u).map(p => p.title).join(' · ')])].map(([v, t]) => `<option value="${v}" ${v === XCSP ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+      <p class="hint">Câu lấy nguyên văn trong các bài đọc, bỏ trống một số từ. Số từ cho sẵn gấp đôi số chỗ trống, trong đó có nhiều từ dễ nhầm. Chạm một từ để điền vào chỗ trống đang chọn (hoặc chỗ trống đầu tiên), chạm chỗ đã điền để gỡ ra.</p>
+      <div class="row"><span class="seg"><button class="btn ${S.shuffle ? '' : 'primary'}" id="xcord">Theo thứ tự bài</button><button class="btn ${S.shuffle ? 'primary' : ''}" id="xcshuf">Trộn ngẫu nhiên</button></span><button class="btn" id="xcreset">Làm lại từ đầu</button></div>
+      <div class="xcst">Câu ${o ? S.i + 1 : 0}/${S.list.length} · đã làm ${done} · đúng hoàn toàn ${ok}</div>
+      <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div></div>`; })() : ''}
     ${S.opt.set === 'dapei' && !S.shuffle ? '<div class="tipnote">ĐỀ XUẤT CHỌN TÍNH NĂNG TRỘN CÂU ĐỂ LUYỆN TẬP HIỆU QUẢ HƠN</div>' : ''}
     ${o && isGram(o.set) ? `<details class="gnote gmini" style="${catVars(setVar(o.set))}"><summary>📖 Xem lại ghi nhớ ngữ pháp</summary>${(setInfo(o.set).notes || {})[o.exam] || ''}</details>` : ''}
     ${o ? `<div class="qcard" id="q"></div>
@@ -1345,12 +1343,22 @@ function render(){
       <span class="pos">Câu ${S.i+1} / ${S.list.length}</span>
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
-    <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>
+    ${XC ? '' : `<div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>`}
     ${S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   $('#back').onclick = S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
-  $('#shuf').onchange = e => { S.shuffle = e.target.checked; applyFilters(); };
-  $('#onlynew').onchange = e => { S.onlyNew = e.target.checked; applyFilters(); };
+  if (XC) {
+    $('#back').onclick = () => showExams('fz');
+    $('#xcsp').onchange = e => { XCSP = e.target.value; const sh = S.shuffle; showFzXc(); if (sh) { S.shuffle = true; applyFilters(); } };
+    $('#xcord').onclick = () => { if (S.shuffle) { S.shuffle = false; applyFilters(); } };
+    $('#xcshuf').onclick = () => { S.shuffle = true; applyFilters(); };
+    $('#xcreset').onclick = e => { const b = e.target;
+      if (!b.dataset.armed) { b.dataset.armed = 1; b.textContent = 'Bấm lần nữa để xoá kết quả phạm vi này'; setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = 'Làm lại từ đầu'; } }, 4000); return; }
+      S.base.forEach(x => delete st.res[x.key]); CZ.key = null; save(); topStats(); S.i = 0; render(); };
+  } else {
+    $('#shuf').onchange = e => { S.shuffle = e.target.checked; applyFilters(); };
+    $('#onlynew').onchange = e => { S.onlyNew = e.target.checked; applyFilters(); };
+  }
   if (!o) return;
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => S.i < S.list.length-1 ? go(1) : showHome();
