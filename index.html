@@ -236,7 +236,8 @@ button.mk:hover{transform:scale(1.15)}
 .opt.miss{border:2px dashed var(--ok)}
 .cz{font-family:var(--zh);font-size:19px;line-height:2.3;margin:6px 0 4px} .cz p{margin:0 0 6px} .cz .spk{font-family:var(--ui);font-size:15px;margin-right:4px}
 .czi{font:inherit;font-size:18px;line-height:1.35;height:1.75em;vertical-align:baseline;padding:0 6px;margin:0 2px;border:0;border-bottom:2px solid var(--cc,var(--accent));background:var(--tt,var(--accent-soft));border-radius:6px 6px 0 0;color:var(--ink);max-width:100%}
-.xcbar{margin:0 0 14px} .xcbar .row{gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0} .xcbar .lb{color:var(--muted);font-size:14px} .xcbar select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)} .xcbar .seg{display:inline-flex;gap:0} .xcbar .seg .btn:first-child{border-radius:10px 0 0 10px} .xcbar .seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px} .xctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 6px;overflow-x:auto} .xctabs button{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap} .xctabs button.on{color:var(--cc,var(--accent));border-bottom-color:var(--cc,var(--accent))} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px}
+.xcbar{margin:0 0 14px} .xcbar .row{gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0} .xcbar .lb{color:var(--muted);font-size:14px} .xcbar select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)} .xcbar .seg{display:inline-flex;gap:0} .xcbar .seg .btn:first-child{border-radius:10px 0 0 10px} .xcbar .seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px} .psg.below{margin-top:16px} .psg.below:not([open]) .mx::before{content:'Xem lại '}
+.xctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 6px;overflow-x:auto} .xctabs button{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap} .xctabs button.on{color:var(--cc,var(--accent));border-bottom-color:var(--cc,var(--accent))} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px}
 .cz.xc{line-height:2.5} .czs{font:inherit;font-size:18px;min-width:5.2em;height:1.75em;padding:0 8px;margin:0 3px;border:0;border-bottom:2px dashed var(--muted);background:transparent;color:var(--ink);cursor:pointer;vertical-align:baseline;border-radius:6px 6px 0 0}
 .czs.on{border-bottom-style:solid;border-bottom-color:var(--cc,var(--accent));background:var(--tt,var(--accent-soft));font-weight:700} .czs.sel{outline:2px solid var(--cc,var(--accent));outline-offset:1px}
 .czbank{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px} .czw{font-family:var(--zh);font-size:20px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer} .czw:hover{border-color:var(--cc,var(--accent))} .czw.used{opacity:.3;cursor:default}
@@ -1636,8 +1637,11 @@ function passageHtml(o){
     ${showVi ? `<div class="body vi"><p class="vtitle">${esc(p.viTitle || '')}</p>${passageBody(p.vi)}</div>` : ''}` : ''}</details>
     ${o.lead ? `<div class="rlead">${esc(o.lead)}</div>` : ''}`;
 }
+const XC_PSG = new Set();   // ÔN TẬP CK · Trắc nghiệm: passage sits under the question, folded unless opened (this visit)
 function addPassageEvents(o, q){
-  const d = q.querySelector('.psg'); if (!d) return; d.addEventListener('toggle', () => d.open ? PSG_SHUT.delete(o.pid) : PSG_SHUT.add(o.pid));
+  const d = q.querySelector('.psg'); if (!d) return;
+  if (S.opt && S.opt.xc) { d.open = XC_PSG.has(o.pid); d.addEventListener('toggle', () => d.open ? XC_PSG.add(o.pid) : XC_PSG.delete(o.pid)); }
+  else d.addEventListener('toggle', () => d.open ? PSG_SHUT.delete(o.pid) : PSG_SHUT.add(o.pid));
   const vb = q.querySelector('#psgvi');
   if (vb) vb.onclick = () => { PSG_VI.has(o.pid) ? PSG_VI.delete(o.pid) : PSG_VI.add(o.pid);
     const t = document.createElement('div'); t.innerHTML = passageHtml(o); d.replaceWith(t.querySelector('.psg')); addPassageEvents(o, q); };
@@ -1645,6 +1649,13 @@ function addPassageEvents(o, q){
 function addPassage(o, q){
   if (!o.pid) return;
   const m = q.querySelector('.qmeta'); if (!m || q.querySelector('.psg')) return;
+  if (S.opt && S.opt.xc) {   // anh 2026-12-14: question first, the passage below for looking back
+    const t = document.createElement('div'); t.innerHTML = passageHtml(o);
+    const d = t.querySelector('.psg'), l = t.querySelector('.rlead');
+    if (l) m.after(l);
+    if (d) { d.classList.add('below'); q.append(d); }
+    addPassageEvents(o, q); return;
+  }
   m.insertAdjacentHTML('afterend', passageHtml(o));
   addPassageEvents(o, q);
   const st0 = q.querySelector('.stem'); if (st0) st0.classList.add('ml');
