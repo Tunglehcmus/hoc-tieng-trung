@@ -1336,8 +1336,7 @@ function render(){
       <div class="xctabs">${[['mc', 'Trắc nghiệm'], ['xc', 'Điền chỗ trống']].map(([v, t]) => `<button class="${XCTAB === v ? 'on' : ''}" data-xctab="${v}">${t}</button>`).join('')}</div>
       ${XCTAB === 'mc' ? `<p class="hint">Gom tất cả câu chọn đáp án (A, B, C, D…) của ${XCSP ? 'đơn nguyên đã chọn' : '3 đơn nguyên'}: chọn nghĩa đúng của từ và chọn đáp án đúng theo bài đọc. Bài đọc hiện ở trên mỗi câu.</p>` : `<p class="hint">Câu lấy nguyên văn trong các bài đọc, bỏ trống một số từ. Số từ cho sẵn gấp đôi số chỗ trống, trong đó có nhiều từ dễ nhầm. Chạm một từ để điền vào chỗ trống đang chọn (hoặc chỗ trống đầu tiên), chạm chỗ đã điền để gỡ ra.</p>`}
       <div class="row"><span class="seg"><button class="btn ${S.shuffle ? '' : 'primary'}" id="xcord">Theo thứ tự bài</button><button class="btn ${S.shuffle ? 'primary' : ''}" id="xcshuf">Trộn ngẫu nhiên</button></span><button class="btn" id="xcreset">Làm lại từ đầu</button></div>
-      <div class="xcst">Câu ${o ? S.i + 1 : 0}/${S.list.length} · đã làm ${done} · đúng hoàn toàn ${ok}</div>
-      <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div></div>`; })() : ''}
+      <div class="xcst">Câu ${o ? S.i + 1 : 0}/${S.list.length} · đã làm ${done} · đúng hoàn toàn ${ok}</div></div>`; })() : ''}
     ${S.opt.set === 'dapei' && !S.shuffle ? '<div class="tipnote">ĐỀ XUẤT CHỌN TÍNH NĂNG TRỘN CÂU ĐỂ LUYỆN TẬP HIỆU QUẢ HƠN</div>' : ''}
     ${o && isGram(o.set) ? `<details class="gnote gmini" style="${catVars(setVar(o.set))}"><summary>📖 Xem lại ghi nhớ ngữ pháp</summary>${(setInfo(o.set).notes || {})[o.exam] || ''}</details>` : ''}
     ${o ? `<div class="qcard" id="q"></div>
@@ -1346,7 +1345,7 @@ function render(){
       <span class="pos">Câu ${S.i+1} / ${S.list.length}</span>
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
-    ${XC ? '' : `<div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>`}
+    <div class="dots">${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>
     ${S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   $('#back').onclick = S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
