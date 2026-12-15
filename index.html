@@ -1389,7 +1389,7 @@ function render(){
   if (!o) return;
   $('#prev').onclick = () => go(-1);
   $('#next').onclick = () => S.i < S.list.length-1 ? go(1) : showHome();
-  app.querySelectorAll('.dot').forEach(b => b.onclick = () => { S.i = +b.dataset.k; render(); });
+  app.querySelectorAll('.dot').forEach(b => b.onclick = () => go(+b.dataset.k - S.i));
   const rw = $('#redowrong'); if (rw) rw.onclick = redoWrong;
   renderQ(o);
   // anh 2026-12-15: scroll only inside the number grid — scrollIntoView also dragged the whole page to the bottom on long items (bài khóa)
@@ -1404,7 +1404,9 @@ function redoWrong(){
   FC.key = MUL.key = CZ.key = PK.key = ORD.key = null;
   save(); S.list = l; S.i = 0; render(); window.scrollTo({top: 0});
 }
-function go(d){ S.i = Math.max(0, Math.min(S.list.length-1, S.i+d)); render(); window.scrollTo({top:0}); }
+// anh 2026-12-15: next/prev question of the same reading passage (đoạn đã đọc) -> stay down at the question; otherwise back to the top
+function go(d){ const p = S.list[S.i]; S.i = Math.max(0, Math.min(S.list.length-1, S.i+d)); render(); const o = S.list[S.i];
+  if (p === o) return; if (p && o && p.pid && p.set === o.set && p.pid === o.pid) $('.dots')?.scrollIntoView({block: 'nearest'}); else window.scrollTo({top:0}); }
 
 function metaLine(o){
   const head = o.set === 'fz' && o.part === 'xc' ? `<span class="tag">发展汉语 阅读（下） · 选词填空</span><span class="tag">第${'三四五'[o.sp - 3]}单元 · ${esc(o.grp)}</span><span>Câu ${o.num} · ${czBlanks(o).length} chỗ trống · ${o.bank.length} từ cho sẵn</span>`
