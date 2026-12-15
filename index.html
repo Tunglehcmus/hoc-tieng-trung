@@ -243,7 +243,8 @@ button.mk:hover{transform:scale(1.15)}
 .kwa audio{width:100%} .kwa small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
 .kwopt{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:8px}
 .kws{list-style:none;padding:0;margin:12px 0 16px}
-.kws li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent}
+.kws li{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:12px;cursor:pointer;border:1px solid transparent;position:relative}
+.kws .kwn{display:none;position:absolute;top:-11px;right:14px;z-index:1;font-size:12px;font-weight:800;color:var(--accent);background:var(--paper);border:1px solid var(--accent);border-radius:999px;padding:1px 9px} .kws li.on .kwn{display:block}
 .kws li:hover{background:var(--chip)} .kws li.on{background:var(--accent-soft);border-color:var(--accent)}
 .kws .zh{font-family:var(--zh);font-size:1.22em;line-height:1.75} .kws .vi{color:var(--muted);font-size:14px;line-height:1.5;margin-top:2px} .kws.novi .vi{display:none}
 .kwp{flex:none;width:28px;height:28px;margin-top:4px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--accent);font-size:11px;cursor:pointer}
@@ -1718,18 +1719,20 @@ function renderKewen(o, q){
     <div class="kwopt"><label class="tog"><input type="checkbox" id="kwvi" ${vi ? 'checked' : ''}> Hiện bản dịch</label>
       <span class="lsn-sp">Tốc độ: ${[0.75, 0.9, 1, 1.25].map(v => `<button class="chip" data-rate="${v}" aria-pressed="${(st.rate || 1) === v}">${v}×</button>`).join('')}</span></div>
     <p class="hint" style="margin:6px 0 0">Bấm ▶ trên trình phát để nghe cả bài (câu đang đọc được tô màu), hoặc bấm vào một câu để nghe riêng câu đó.</p>
-    <ol class="kws${vi ? '' : ' novi'}">${o.sents.map(([z, v], i) => `<li data-i="${i}"><button class="kwp" type="button" aria-label="Nghe câu ${i + 1}">▶</button><div><div class="zh">${esc(z)}</div><div class="vi">${esc(v)}</div></div></li>`).join('')}</ol>
+    <ol class="kws${vi ? '' : ' novi'}">${o.sents.map(([z, v], i) => `<li data-i="${i}"><span class="kwn">Câu ${i + 1} / ${o.sents.length}</span><button class="kwp" type="button" aria-label="Nghe câu ${i + 1}">▶</button><div><div class="zh">${esc(z)}</div><div class="vi">${esc(v)}</div></div></li>`).join('')}</ol>
     ${unlocked() ? `<div class="row">${r ? verdictHtml('ok', 'Đã học xong bài khóa này') + '<button class="btn" id="kwundo">Bỏ đánh dấu</button>' : '<button class="btn primary" id="kwdone">✓ Đã học xong bài này</button>'}</div>` : ''}</div>`;
   bindFlag(o);
-  const a = audEl(o.kaud), lis = [...q.querySelectorAll('.kws li')]; let stopAt = null, cur = -1, seekMine = false;
+  const a = audEl(o.kaud), lis = [...q.querySelectorAll('.kws li')]; let stopAt = null, cur = -1, seekMine = false, want = null;
   a.playbackRate = st.rate || 1; q.querySelector('[data-kaud]').replaceWith(a);
   a.ontimeupdate = () => { const t = a.currentTime;
+    if (want != null) { if (a.seeking || t < o.sents[want][2] - 0.05 || t > o.sents[want][3]) return; want = null; }   // clicked sentence: wait until the seek has landed
     if (stopAt != null && t >= stopAt) { a.pause(); stopAt = null; }
     const i = o.sents.findIndex(x => t >= x[2] && t < x[3]);
     if (i !== cur) { if (lis[cur]) lis[cur].classList.remove('on'); cur = i; if (lis[i]) { lis[i].classList.add('on'); if (!a.paused && stopAt == null) lis[i].scrollIntoView({block: 'nearest', behavior: 'smooth'}); } } };
-  a.onseeking = () => { if (!seekMine) stopAt = null; seekMine = false; };
+  a.onseeking = () => { if (!seekMine) { stopAt = null; want = null; } seekMine = false; };
   const seek = t => { seekMine = true; a.currentTime = t; };   // before metadata is loaded a seek is ignored -> wait for it
   lis.forEach((li, i) => li.onclick = () => { if (getSelection().toString()) return; const [, , t0, t1] = o.sents[i]; stopAt = t1;
+    if (lis[cur]) lis[cur].classList.remove('on'); cur = i; want = i; li.classList.add('on');
     if (a.readyState >= 1) { seek(t0); a.play(); } else { a.preload = 'auto'; a.addEventListener('loadedmetadata', () => { seek(t0); stopAt = t1; a.play(); }, {once: true}); a.load(); } });
   q.querySelectorAll('[data-kw]').forEach(b => b.onclick = () => { a.pause(); const j = S.list.findIndex(x => x.key === b.dataset.kw); if (j >= 0) { S.i = j; render(); } else startSession({set: o.set, exam: o.exam, part: ITEMS.find(x => x.key === b.dataset.kw).part}); });
   $('#kwvi').onchange = e => { st.kwvi = e.target.checked; save(); q.querySelector('.kws').classList.toggle('novi', !st.kwvi); };
