@@ -156,6 +156,12 @@ h2.h-book .bk small{font-size:12px;font-weight:600;color:var(--muted);margin-lef
 .gparts{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .gparts .btn{display:grid;text-align:left;border-radius:16px;padding:10px 14px} .gparts .btn small{color:var(--muted);font-weight:700}
 .gparts .btn.done{border-color:var(--cc)}
+.lrows{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.lrow{display:flex;align-items:center;gap:14px;padding:8px 14px;border-top:1px solid var(--line)} .lrow:first-child{border-top:0}
+.lrow .lt{flex:0 0 150px;font-weight:800} .lrow .lt small{display:block;color:var(--muted);font-weight:700;font-size:.8em}
+.lrow .lc{display:flex;flex-wrap:wrap;gap:8px} .lrow .lc .btn{padding:6px 14px} .lrow .lc .btn small{color:var(--muted);font-weight:700;margin-left:6px}
+.lrow .lc .btn.done{border-color:var(--cc)}
+@media (max-width:600px){.lrow{flex-direction:column;align-items:flex-start;gap:6px}.lrow .lt{flex:none}}
 .dictbox{margin:18px 0 6px;padding:14px 16px 16px;border:2px solid var(--cc);border-radius:22px;background:linear-gradient(135deg,var(--tt),transparent 75%);box-shadow:0 6px 22px -12px var(--cc)}
 .dictbox .dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px} .dictbox .dh b{font-size:19px} .dictbox .dh b .zh{font-family:var(--zh);font-size:22px;color:var(--cc)}
 .dictbox .dh small{color:var(--muted);font-weight:700} .dictbox .badge{background:var(--cc);color:var(--on-accent);font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
@@ -834,8 +840,13 @@ function showGram(k, id = 'ngf'){
     ${dictBox(id, k, all)}
     <section class="gnote" style="${catVars(setVar(id))}"><h3>${isLsn(id) ? '🎧 Cách luyện nghe' : '📖 Ghi nhớ ngữ pháp'}</h3>${(x.notes || {})[k] || ''}</section>
     <h2><span class="zh">练习</span> Bài tập (có đáp án)</h2>
-    <div class="cl gparts" style="${catVars(setVar(id))}">${parts.filter(p => !(isLsn(id) && p === 'dict')).map(p => { const l = all.filter(o => o.part === p), s = stats(l);
-      return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}"><span>${esc(((x.parts || {})[k] || {})[p] || p)}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div>
+    ${id === 'tl' && k === 6 ? (() => { const lb = p => (((x.parts || {})[k] || {})[p] || p).split(' · '), rows = [];
+      parts.forEach(p => { const [l, t] = lb(p); let r = rows.find(r => r.l === l); if (!r) rows.push(r = {l, ps: []}); r.ps.push([p, t]); });
+      return `<div class="lrows" style="${catVars(setVar(id))}">${rows.map(r => { const [zh, ...nm] = r.l.split(' ');
+        return `<div class="lrow"><div class="lt">${esc(zh)}<small>${esc(nm.join(' '))}</small></div><div class="lc">${r.ps.map(([p, t]) => { const s = stats(all.filter(o => o.part === p));
+          return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}">${esc(t)}<small>${s.done}/${s.total}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`; })() :
+    `<div class="cl gparts" style="${catVars(setVar(id))}">${parts.filter(p => !(isLsn(id) && p === 'dict')).map(p => { const l = all.filter(o => o.part === p), s = stats(l);
+      return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}"><span>${esc(((x.parts || {})[k] || {})[p] || p)}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div>`}
     <div class="row" style="margin-top:12px"><button class="btn primary" id="allg">Làm cả bài (${all.length} câu)</button></div>`;
   $('#back').onclick = () => showExams(id);
   $('#allg').onclick = () => startSession({set: id, exam: k});
