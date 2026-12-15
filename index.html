@@ -1722,11 +1722,13 @@ function renderKewen(o, q){
     <ol class="kws${vi ? '' : ' novi'}">${o.sents.map(([z, v], i) => `<li data-i="${i}"><span class="kwn">Câu ${i + 1} / ${o.sents.length}</span><button class="kwp" type="button" aria-label="Nghe câu ${i + 1}">▶</button><div><div class="zh">${esc(z)}</div><div class="vi">${esc(v)}</div></div></li>`).join('')}</ol>
     ${unlocked() ? `<div class="row">${r ? verdictHtml('ok', 'Đã học xong bài khóa này') + '<button class="btn" id="kwundo">Bỏ đánh dấu</button>' : '<button class="btn primary" id="kwdone">✓ Đã học xong bài này</button>'}</div>` : ''}</div>`;
   bindFlag(o);
-  const a = audEl(o.kaud), lis = [...q.querySelectorAll('.kws li')]; let stopAt = null, cur = -1, seekMine = false, want = null;
+  const a = audEl(o.kaud), lis = [...q.querySelectorAll('.kws li')]; let stopAt = null, cur = -1, seekMine = false, want = null, held = false;
+  a.onplay = () => { held = false; };
   a.playbackRate = st.rate || 1; q.querySelector('[data-kaud]').replaceWith(a);
   a.ontimeupdate = () => { const t = a.currentTime;
     if (want != null) { if (a.seeking || t < o.sents[want][2] - 0.05 || t > o.sents[want][3]) return; want = null; }   // clicked sentence: wait until the seek has landed
-    if (stopAt != null && t >= stopAt) { a.pause(); stopAt = null; return; }   // keep the sentence just heard marked
+    if (held) return;
+    if (stopAt != null && t >= stopAt) { a.pause(); stopAt = null; held = true; return; }   // keep the sentence just heard marked (until play again)
     const i = o.sents.findIndex(x => t >= x[2] && t < x[3]);
     if (i !== cur) { if (lis[cur]) lis[cur].classList.remove('on'); cur = i; if (lis[i]) { lis[i].classList.add('on'); if (!a.paused && stopAt == null) lis[i].scrollIntoView({block: 'nearest', behavior: 'smooth'}); } } };
   a.onseeking = () => { if (!seekMine) { stopAt = null; want = null; } seekMine = false; };
