@@ -1726,7 +1726,7 @@ function renderKewen(o, q){
   a.playbackRate = st.rate || 1; q.querySelector('[data-kaud]').replaceWith(a);
   a.ontimeupdate = () => { const t = a.currentTime;
     if (want != null) { if (a.seeking || t < o.sents[want][2] - 0.05 || t > o.sents[want][3]) return; want = null; }   // clicked sentence: wait until the seek has landed
-    if (stopAt != null && t >= stopAt) { a.pause(); stopAt = null; }
+    if (stopAt != null && t >= stopAt) { a.pause(); stopAt = null; return; }   // keep the sentence just heard marked
     const i = o.sents.findIndex(x => t >= x[2] && t < x[3]);
     if (i !== cur) { if (lis[cur]) lis[cur].classList.remove('on'); cur = i; if (lis[i]) { lis[i].classList.add('on'); if (!a.paused && stopAt == null) lis[i].scrollIntoView({block: 'nearest', behavior: 'smooth'}); } } };
   a.onseeking = () => { if (!seekMine) { stopAt = null; want = null; } seekMine = false; };
