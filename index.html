@@ -1392,7 +1392,9 @@ function render(){
   app.querySelectorAll('.dot').forEach(b => b.onclick = () => { S.i = +b.dataset.k; render(); });
   const rw = $('#redowrong'); if (rw) rw.onclick = redoWrong;
   renderQ(o);
-  $('.dot.cur')?.scrollIntoView({block:'nearest'});
+  // anh 2026-12-15: scroll only inside the number grid — scrollIntoView also dragged the whole page to the bottom on long items (bài khóa)
+  const dc = $('.dot.cur'), db = dc && dc.parentElement;
+  if (db) { const r = dc.getBoundingClientRect(), bx = db.getBoundingClientRect(); if (r.top < bx.top || r.bottom > bx.bottom) db.scrollTop += r.top - bx.top - (bx.height - r.height) / 2; }
 }
 // anh 2026-12-10: redo every wrong question of the open part at once — their results are cleared and the
 // session narrows to just them (the ★ stays; untick/tick a filter box to get the whole part back)
