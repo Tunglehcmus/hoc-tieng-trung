@@ -465,7 +465,11 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
 @keyframes sway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
 .xmas .grove{display:none}
 /* mùa Noel: 2 rừng trúc thay bằng ảnh trúc Giáng sinh A2 (Trang trí web/A2.jpg, đã tách nền) — cùng chỗ, cùng quy tắc ẩn/mờ như rừng trúc */
-.xbam{position:fixed;bottom:0;height:clamp(320px,min(72vh,(100vw - 980px) * 1.39),560px);aspect-ratio:400/1114;background:url(img/xmas/bamboo.webp) left bottom/contain no-repeat;pointer-events:none;z-index:0}
+.xbam{position:fixed;bottom:0;height:clamp(320px,min(72vh,(100vw - 980px) * 1.39),560px);aspect-ratio:400/1114;background:url(img/xmas/bamboo_base.webp) left bottom/contain no-repeat;pointer-events:none;z-index:0}
+/* 5 trái châu tách khỏi ảnh A2 (bamboo_base.webp đã vá chỗ trống): đung đưa quanh đầu dây + lấp lánh, mỗi trái một nhịp */
+.xbam .orn{position:absolute;background:center top/100% 100% no-repeat;transform-origin:50% 0;animation:orn-swing var(--t) ease-in-out var(--d) infinite alternate,orn-glint 3.6s ease-in-out var(--d) infinite}
+@keyframes orn-swing{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes orn-glint{0%,70%,100%{filter:brightness(1)}82%{filter:brightness(1.35) drop-shadow(0 0 4px #ffe9a8)}}
 .xbam.l{left:0} .xbam.r{right:0;transform:scaleX(-1)}
 @media (max-width:1180px){.xbam{opacity:.3}}
 @media (max-width:760px){.xbam{display:none}}
@@ -1081,10 +1085,11 @@ function xmasHeroDeco(){
     .map(([pos, i]) => `<i class="xb" style="${pos};--d:-${i * .7}s"></i>`).join('');
   return `<span class="xframe" aria-hidden="true">${strip('t', [7, 18, 32, 45, 57, 70, 83, 93], true)}${strip('b', [5, 16, 27, 39, 52, 64, 76, 88], false)}${side}<img class="xd tl" src="img/xmas/deco_tl.webp" alt=""><img class="xd bow" src="img/xmas/deco_bow.webp" alt=""><img class="xd br" src="img/xmas/deco_br.webp" alt=""></span>`;
 }
+const XORN = '<i class="orn" style="left:46.25%;top:7.01%;width:13.25%;height:11.05%;background-image:url(img/xmas/o1.webp);--t:2.6s;--d:-0.4s"></i><i class="orn" style="left:25.75%;top:32.61%;width:12.25%;height:9.34%;background-image:url(img/xmas/o2.webp);--t:3.1s;--d:-1.7s"></i><i class="orn" style="left:75.00%;top:46.18%;width:10.25%;height:6.02%;background-image:url(img/xmas/o3.webp);--t:2.3s;--d:-0.9s"></i><i class="orn" style="left:57.75%;top:66.31%;width:11.75%;height:9.52%;background-image:url(img/xmas/o4.webp);--t:2.9s;--d:-2.3s"></i><i class="orn" style="left:13.50%;top:74.30%;width:12.75%;height:9.43%;background-image:url(img/xmas/o5.webp);--t:3.4s;--d:-1.2s"></i>';
 function xmasInit(){
   if (!XMAS) return;
   document.documentElement.classList.add('xmas');
-  document.body.insertAdjacentHTML('afterbegin', '<div class="xtree" aria-hidden="true"></div><div class="xbam l" aria-hidden="true"></div><div class="xbam r" aria-hidden="true"></div>');
+  document.body.insertAdjacentHTML('afterbegin', `<div class="xtree" aria-hidden="true"></div><div class="xbam l" aria-hidden="true">${XORN}</div><div class="xbam r" aria-hidden="true">${XORN}</div>`);
 }
 function heroHtml(wrongN){
   const s = stats(ITEMS.filter(inLesson));
