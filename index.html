@@ -473,10 +473,13 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
 :root[data-theme="dark"] .xtree{opacity:.08}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xtree{opacity:.08}}
 .xmas .htab{position:relative}
+/* tuyết phủ mép trên các ô tab: cắt nguyên lớp tuyết từ Trang trí web/A3.jpg → img/xmas/snowcap.webp; 2 lớp neo trái/phải giữ tỉ lệ, đủ phủ ô rộng tới ~340px */
+.xmas .htabs{padding-top:16px}
+.xmas .htab::before{content:"";position:absolute;left:-4px;right:-4px;top:-13px;height:28px;pointer-events:none;background:url(img/xmas/snowcap.webp) left top/auto 100% no-repeat,url(img/xmas/snowcap.webp) right top/auto 100% no-repeat;filter:drop-shadow(0 1px 1.5px rgba(50,80,100,.35))}
 .xmas .htab[aria-selected="true"]::after{content:"";position:absolute;top:0;right:12px;width:15px;height:25px;pointer-events:none;transform-origin:50% 0;
   background:url(img/xmas/gold.webp) center bottom/15px 15px no-repeat,linear-gradient(#e3c46f,#e3c46f) center top/1px 11px no-repeat;
   animation:jingle 1.1s ease-out,sway 4s ease-in-out 1.1s infinite}
-@media (max-width:600px){.xmas .htab[aria-selected="true"]::after{right:1px;width:10px;height:16px;background-size:10px 10px,1px 6px}}
+@media (max-width:600px){.xmas .htab::before{height:21px;top:-10px;left:-3px;right:-3px} .xmas .htab[aria-selected="true"]::after{right:1px;width:10px;height:16px;background-size:10px 10px,1px 6px}}
 @keyframes jingle{0%{transform:rotate(0)}15%{transform:rotate(22deg)}35%{transform:rotate(-16deg)}55%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}100%{transform:rotate(-4deg)}}
 .brand .logo{position:relative}
 .xhat{position:absolute;width:62%;left:34%;top:-26%;transform:rotate(18deg);pointer-events:none}
