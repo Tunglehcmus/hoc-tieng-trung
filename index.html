@@ -1012,7 +1012,7 @@ function showReadLesson(k, id = 'read'){
   window.scrollTo(0, 0);
 }
 // home-tab folders: one card that opens a sub-list of set cards (tab 复习 → "Nghe TC1" = the 3 listening sets)
-const FOLDERS = [{id: 'ngtc1', tab: 'add', zh: 'Nghe TC1', vi: '', ico: '🎧', v: 'dapei', sets: ['tl', 'h4l', 'xl4', 'qz4', 'hb4', 'hn4']}, {id: 'qiao1', tab: 'add', zh: '桥梁1', vi: 'GT Trung cấp Nhịp Cầu', ico: '桥', v: 'trans', sets: ['kw1', 'dich', 'dapei', 'tv1']}, {id: 'qiao1g', tab: 'gram', zh: '桥梁1 ·语法知识点', vi: 'Ngữ pháp Nhịp Cầu TC1', ico: '桥', v: 'trans', sets: ['q1g', 'q1p']}];
+const FOLDERS = [{id: 'ngtc1', tab: 'add', zh: 'Nghe TC1', vi: '', ico: '🎧', v: 'dapei', sets: ['tl', 'h4l', 'xl4', 'qz4', 'hb4', 'hn4']}, {id: 'qiao1', tab: 'add', zh: '桥梁1', vi: 'GT Trung cấp Nhịp Cầu', ico: '桥', v: 'trans', sets: ['kw1', 'dich', 'dapei', 'tv1']}, {id: 'qiao1g', tab: 'gram', zh: '桥梁1 ·语法知识点', vi: 'Ngữ pháp Nhịp cầu & Bài tập', ico: '桥', v: 'trans', sets: ['q1g', 'q1p']}];
 function folderCard(f){
   const sets = f.sets.filter(setInfo); const s = stats(ITEMS.filter(o => sets.includes(o.set)));
   return `<button class="card" data-folder="${f.id}" style="${catVars(f.v)}" title="Mở mục ${esc(f.zh)}: ${sets.map(id => esc(setInfo(id).zh)).join(' · ')}">
