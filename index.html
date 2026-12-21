@@ -1043,7 +1043,7 @@ function srcLabel(o){
 }
 // wrong answers ignore the lesson chip of tab 练习 (it would hide every other book's mistakes)
 const isWrong = o => !!st.res[o.key] && !st.res[o.key].ok;
-function inLesson(o){ return o.set ? st.lesson === 'all' : (st.lesson === 'all' || String(o.lesson) === String(st.lesson)) }
+function inLesson(o){ return o.set === 'q1p' ? false : o.set ? st.lesson === 'all' : (st.lesson === 'all' || String(o.lesson) === String(st.lesson)) }
 function stats(list){
   let ok = 0, bad = 0; list.forEach(o => { const r = st.res[o.key]; if (r) r.ok ? ok++ : bad++ });
   return {ok, bad, done: ok + bad, total: list.length};
@@ -1288,7 +1288,7 @@ let SIDX = null, SLOCK = null;
 function searchIndex(){
   if (SIDX && SLOCK === unlocked()) return SIDX;
   SLOCK = unlocked();
-  SIDX = ITEMS.map(o => {
+  SIDX = ITEMS.filter(o => o.set !== 'q1p').map(o => {
     const f = [];
     const add = (kind, text, label) => { if (text) f.push({kind, text: String(text), label, n: SNORM(text)}); };
     add('stem', o.cat === 'order' ? o.tiles.join(' / ') : o.stem);
@@ -1391,7 +1391,7 @@ function showSearch(query = st.lastSearch || ''){
     $('#sfilters').querySelectorAll('[data-t]').forEach(b => b.onclick = () => { filt = b.dataset.t; field = 'all'; limit = 40; go(); });
     $('#sfilters').querySelectorAll('[data-f]').forEach(b => b.onclick = () => { field = b.dataset.f; limit = 40; go(); });
     const shown = res.slice(0, limit);
-    $('#scount').textContent = !q ? 'Gõ từ khoá để tìm trong cả ' + ITEMS.length + ' câu.' + (unlocked() ? '' : ' (Chưa mở khoá: chỉ tìm trong đề và phương án.)')
+    $('#scount').textContent = !q ? 'Gõ từ khoá để tìm trong cả ' + searchIndex().length + ' câu.' + (unlocked() ? '' : ' (Chưa mở khoá: chỉ tìm trong đề và phương án.)')
       : res.length ? `Tìm thấy ${res.length} câu, xếp theo mức liên quan (khớp ở đề trước).` : 'Không tìm thấy câu nào có đủ các từ khoá này.';
     $('#sres').innerHTML = (q && !res.length ? `<div class="empty">${panda('wonder')}Không thấy câu nào. Thử bớt một từ, hoặc gõ tiếng Việt không dấu xem sao.</div>` : '') +
       shown.map((h, i) => hitHtml(h, q, i)).join('') +
