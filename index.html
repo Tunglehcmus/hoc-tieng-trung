@@ -110,7 +110,7 @@ button.sync{border:none;cursor:pointer;font-family:inherit}
 #copybox{display:block;width:100%;min-height:120px;margin-top:10px;font:13px/1.5 var(--ui)}
 
 /* hero: the panda greets you */
-.hero{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-top:22px;padding:18px 22px;background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;margin-top:22px;padding:18px 22px;background:var(--paper);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);position:relative;overflow:hidden}
 .hero .mascot{width:136px;position:relative;padding:0;border:0;background:none;cursor:pointer;border-radius:20px;transition:transform .15s}
 .hero .mascot:hover{transform:rotate(-3deg) scale(1.03)}
 .hero .mascot:active{transform:scale(.94)}
@@ -126,12 +126,6 @@ button.sync{border:none;cursor:pointer;font-family:inherit}
 .hero .say{font-weight:600;margin-top:2px;text-wrap:balance}
 .hero .say b{color:var(--accent-2)}
 .hero .row{margin-top:10px}
-.ring{position:relative;width:104px;height:104px;flex:none}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring .tr{stroke:var(--chip)} .ring .fg{stroke:var(--accent);transition:stroke-dashoffset .6s ease}
-.ring .lbl{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1.1}
-.ring .lbl b{font-size:22px;font-variant-numeric:tabular-nums}
-.ring .lbl span{font-size:11px;color:var(--muted);font-weight:700}
 
 h2{display:flex;align-items:center;gap:8px;font-size:14px;margin:28px 0 12px;color:var(--muted);font-weight:800;text-transform:uppercase;letter-spacing:.08em}
 h2 .zh{font-family:var(--head);font-weight:700;font-size:19px;text-transform:none;letter-spacing:0;color:var(--accent-2)}
@@ -564,7 +558,7 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
   .top .stats{display:none}
   header.top .wrap{gap:6px} .brand{flex:none;gap:5px;font-size:17px} .sync{margin-left:auto;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;max-width:110px;padding:2px 8px}
   header.top .iconbtn{flex:none;padding:5px 7px}
-  .hero{grid-template-columns:auto 1fr auto;grid-template-areas:"m b r";margin-top:12px;padding:8px 10px;gap:8px;border-radius:18px}
+  .hero{grid-template-columns:auto 1fr;grid-template-areas:"m b";margin-top:12px;padding:8px 10px;gap:8px;border-radius:18px}
   .hero .mascot{grid-area:m;width:48px}
   .hero .mascot .tap{font-size:13px;right:-4px;bottom:0}
   .toolbar .title{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:1px;align-items:center;font-size:14px;line-height:1.3}
@@ -573,8 +567,6 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
   .tile{font-size:19px;padding:6px 11px}
   .lockbar .zhf{display:none} .lockbar .txt{font-size:13px;line-height:1.3} .lockbar{margin-top:12px;gap:8px;padding:4px 5px 4px 8px;width:100%}
   .lockbar .mascot{width:34px} .lockbar .btn{margin-left:auto;padding:6px 12px;font-size:13px}
-  .hero .ring{grid-area:r;justify-self:end;width:58px;height:58px}
-  .hero .ring .lbl b{font-size:14px} .hero .ring .lbl span{font-size:8.5px}
   .hero .bubble{grid-area:b;padding:6px 10px;border-radius:12px}
   .hero .bubble::before{display:none}
   .hero .hi{font-size:15px} .hero .say{font-size:12.5px;line-height:1.4}
@@ -665,10 +657,6 @@ const CHEER_BAD = ['加油！', '没关系！', '再试试！'];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const CAT_ICON = {pos: '位', choice: '选', bingju: '改', fill: '填', rewrite: '写', expand: '扩'};
 const catVars = id => `--tt:var(--t-${id});--cc:var(--c-${id})`;
-function ring(done, total){
-  const r = 44, c = 2 * Math.PI * r, f = total ? done / total : 0;
-  return `<div class="ring" role="img" aria-label="Đã làm ${done} trên ${total} câu"><svg viewBox="0 0 104 104"><circle class="tr" cx="52" cy="52" r="${r}" fill="none" stroke-width="10"/><circle class="fg" cx="52" cy="52" r="${r}" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - f)}"/></svg><div class="lbl"><b>${done}</b><span>/ ${total} câu</span></div></div>`;
-}
 
 let DATA, ITEMS = [], CATS = [], LESSONS = {}, BYKEY = {};
 const STORE = 'zhgrammar.v1';
@@ -1252,8 +1240,7 @@ function heroHtml(wrongN){
   const acc = s.done ? s.ok / s.done : 0;
   const mood = !unlocked() ? 'normal' : !s.done ? 'hero' : s.done === s.total || acc >= .8 ? 'cheer' : 'think';
   return `<section class="hero">${xmasHeroDeco()}<button class="mascot" id="mascot" data-mood="${mood}" type="button" title="Bấm vào gấu để nghe gấu nhắc nhở" aria-label="Bấm vào gấu để nghe một lời nhắc">${panda(mood)}<span class="tap" aria-hidden="true">👆</span></button>
-    <div class="bubble"><div class="hi">${hi}</div><div class="say">${say}</div>${act ? `<div class="row">${act}</div>` : ''}</div>
-    ${ring(s.done, s.total)}</section>`;
+    <div class="bubble"><div class="hi">${hi}</div><div class="say">${say}</div>${act ? `<div class="row">${act}</div>` : ''}</div></section>`;
 }
 /* ---- progress: file backup, reset with undo (the backup copy stays on this device only) ---- */
 const BAK = 'zhgrammar.bak';
