@@ -768,6 +768,43 @@ async function cfSync(){
   cfBusy = false;
   if (cfAgain) { cfAgain = false; cfSync(); }
 }
+function pwForm(d, close){   // change password: old + new twice; the server checks the old one and signs out the other devices
+  d.innerHTML = `<form class="lockcard acccard" id="pwform" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="face">${panda('normal')}</div>
+      <div class="lockt" id="lockt">Đổi mật khẩu</div><div class="who">${esc(acc.id)}</div>
+      <input type="text" autocomplete="username" value="${esc(acc.id)}" hidden>
+      <input id="pwold" type="password" autocomplete="current-password" placeholder="Mật khẩu cũ" aria-label="Mật khẩu cũ">
+      <input id="pwnew" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 6 ký tự)" aria-label="Mật khẩu mới">
+      <input id="pwnew2" type="password" autocomplete="new-password" placeholder="Gõ lại mật khẩu mới" aria-label="Gõ lại mật khẩu mới">
+      <label class="chk"><input type="checkbox" id="pwshow"> Hiện mật khẩu</label>
+      <div class="lockerr" id="lockerr" aria-live="polite"></div>
+      <div class="row"><button class="btn primary" type="submit">Đổi mật khẩu</button><button class="btn" type="button" id="lockclose">Huỷ</button></div>
+      <div class="note">Đổi xong, các máy khác phải đăng nhập lại bằng mật khẩu mới. Tiến độ học giữ nguyên.</div></form>`;
+  const F = ['#pwold', '#pwnew', '#pwnew2'].map(q => d.querySelector(q)), say = t => { $('#lockerr').textContent = t; };
+  $('#lockclose').onclick = close;
+  $('#pwshow').onchange = e => F.forEach(x => { x.type = e.target.checked ? 'text' : 'password'; });
+  $('#pwform').onsubmit = async e => {
+    e.preventDefault(); say('');
+    const [old, pw, pw2] = F.map(x => x.value), bad = (t, i) => { say(t); F[i].focus(); };
+    if (!old) return bad('Nhập mật khẩu cũ', 0);
+    if (pw.length < 6) return bad('Mật khẩu mới ít nhất 6 ký tự', 1);
+    if (pw === old) return bad('Mật khẩu mới phải khác mật khẩu cũ', 1);
+    if (pw !== pw2) return bad('Hai lần gõ mật khẩu mới chưa giống nhau', 2);
+    const bs = d.querySelectorAll('button'); bs.forEach(b => b.disabled = true);
+    try {
+      await cfCall('/password', {old, pw}, acc.token);
+      d.innerHTML = `<div class="lockcard acccard" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="face">${panda('happy')}</div>
+        <div class="lockt" id="lockt">Đã đổi mật khẩu</div><div class="note">Máy này vẫn đăng nhập. Trên các máy khác, đăng nhập lại bằng mật khẩu mới.</div>
+        <div class="row"><button class="btn primary" id="lockclose">Xong</button></div></div>`;
+      $('#lockclose').onclick = close; $('#lockclose').focus();
+    } catch (x) {
+      bs.forEach(b => b.disabled = false);
+      if (x.status === 401) { acc = null; try { localStorage.removeItem(ACC_KEY); } catch (y) {} setSync('login'); close(); openAccount(); $('#lockerr').textContent = x.message; return; }
+      say(x.status ? x.message : 'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.');
+      if (x.status === 403) F[0].select();
+    }
+  };
+  setTimeout(() => F[0].focus(), 20);
+}
 function openAccount(){
   if ($('#lockdlg')) return;
   const d = document.createElement('div'); d.id = 'lockdlg'; d.className = 'lockdlg';
@@ -777,6 +814,7 @@ function openAccount(){
         <div class="lockt" id="lockt">Tài khoản</div><div class="who">${esc(acc.id)}</div>
         <div class="note">Tiến độ tự đồng bộ giữa các máy đăng nhập cùng tài khoản.${cfLast ? '<br>Lần đồng bộ gần nhất: ' + new Date(cfLast).toLocaleTimeString('vi-VN') : ''}</div>
         <div class="row"><button class="btn primary" id="accsync">Đồng bộ ngay</button><button class="btn" id="accout">Đăng xuất</button></div>
+        <div class="row"><button class="btn" id="accpwd">Đổi mật khẩu</button></div>
         <label class="chk"><input type="checkbox" id="accwipe"> Khi đăng xuất, xoá tiến độ trên máy này</label>
         <div class="row"><button class="btn" id="lockclose">Đóng</button></div></div>`
     : `<form class="lockcard acccard" id="accform" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="face">${panda('normal')}</div>
@@ -793,6 +831,7 @@ function openAccount(){
   $('#lockclose').onclick = close;
   if (acc) {
     $('#accsync').onclick = () => { close(); cfSync(); };
+    $('#accpwd').onclick = () => pwForm(d, close);
     $('#accout').onclick = async () => {
       const wipe = $('#accwipe').checked;
       try { await cfCall('/logout', {}, acc.token); } catch (e) {}
