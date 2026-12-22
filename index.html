@@ -1916,7 +1916,7 @@ function renderCard(o, q){
 }
 function analysisHtml(o){
   if (o.dp) return dapeiHtml(o);
-  return (o.analysis ? `<div class="ana"><span class="lb">${esc(o.anaLb || '分析 · Phân tích')}</span>${o.anaPre ? `<div style="white-space:pre-line">${esc(o.analysis)}</div>` : esc(o.analysis)}${o.anaVi ? `<div class="anavi"><span class="lb">🇻🇳 Dịch giải thích</span>${esc(o.anaVi)}</div>` : ''}${o.xana && !o.anaVi ? `<div class="anavi"><span class="lb">分析翻译 · Dịch phần phân tích</span>${esc(o.xana)}</div>` : ''}</div>` : '') + explainHtml(o, !!o.analysis && !o.anaVi) + rviHtml(o);
+  return (o.analysis ? `<div class="ana"><span class="lb">${esc(o.anaLb || '分析 · Phân tích')}</span>${o.anaPre ? `<div style="white-space:pre-line">${esc(o.analysis)}</div>` : esc(o.analysis)}${o.anaVi ? `<div class="anavi"><span class="lb">🇻🇳 Dịch giải thích</span>${esc(o.anaVi)}</div>` : ''}${o.xana && !o.anaVi ? `<div class="anavi"><span class="lb">分析翻译 · Dịch phần phân tích</span>${esc(o.xana)}</div>` : ''}</div>` : '') + explainHtml(o, !!o.analysis) + rviHtml(o);   // one translation of the explanation only: anaVi (book) if any, else xana — both inside the box
 }
 // Collocation set: the word card and the table row the question came from (text as in the document)
 function dapeiHtml(o){
