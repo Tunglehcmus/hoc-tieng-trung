@@ -1916,7 +1916,7 @@ function renderCard(o, q){
 }
 function analysisHtml(o){
   if (o.dp) return dapeiHtml(o);
-  return (o.analysis ? `<div class="ana"><span class="lb">${esc(o.anaLb || '分析 · Phân tích')}</span>${o.anaPre ? `<div style="white-space:pre-line">${esc(o.analysis)}</div>` : esc(o.analysis)}${o.anaVi ? `<div class="anavi"><span class="lb">🇻🇳 Dịch giải thích</span>${esc(o.anaVi)}</div>` : ''}</div>` : '') + explainHtml(o) + rviHtml(o);
+  return (o.analysis ? `<div class="ana"><span class="lb">${esc(o.anaLb || '分析 · Phân tích')}</span>${o.anaPre ? `<div style="white-space:pre-line">${esc(o.analysis)}</div>` : esc(o.analysis)}${o.anaVi ? `<div class="anavi"><span class="lb">🇻🇳 Dịch giải thích</span>${esc(o.anaVi)}</div>` : ''}${o.xana && !o.anaVi ? `<div class="anavi"><span class="lb">分析翻译 · Dịch phần phân tích</span>${esc(o.xana)}</div>` : ''}</div>` : '') + explainHtml(o, !!o.analysis && !o.anaVi) + rviHtml(o);
 }
 // Collocation set: the word card and the table row the question came from (text as in the document)
 function dapeiHtml(o){
@@ -1939,14 +1939,15 @@ function rviHtml(o){
     ${ans ? `<span class="lb">答案 · Đáp án</span><div class="vi">${esc(ans)}</div>` : ''}</div>`;
 }
 // Learner box (not from the book): the complete sentence and its Vietnamese translation.
-function explainHtml(o){
+function explainHtml(o, anaIn){   // anaIn: xana already shown inside the book-explanation box (analysisHtml)
   if (!o.xvi && !o.xana) return '';
+  if (anaIn && !o.xvi && !o.xzh && !o.xw) return '';   // only the translation, now inside the book box
   // 选词填空 (fz): meaning of every word in the bank — answers (✓) first, then distractors
   const xw = o.xw ? `<span class="lb">词语 · Nghĩa các từ trong kho</span><div class="xw">${o.xw.map(([w, py, m, a]) => `<div${a ? ' class="ok"' : ''}>${a ? '✓ ' : ''}<b class="zh">${esc(w)}</b> <i>${esc(py)}</i> — ${esc(m)}</div>`).join('')}</div>` : '';
   return `<div class="ana xp">
     ${o.xzh ? `<span class="lb">句子 · Câu hoàn chỉnh</span><div class="zh">${esc(o.xzh)}</div>` : ''}
     ${o.xvi ? `<span class="lb">翻译 · Dịch</span><div class="vi">${esc(o.xvi)}</div>` : ''}${xw}
-    ${o.xana ? `<span class="lb">分析翻译 · Dịch phần phân tích</span><div class="vi">${esc(o.xana)}</div>` : ''}</div>`;
+    ${o.xana && !anaIn ? `<span class="lb">分析翻译 · Dịch phần phân tích</span><div class="vi">${esc(o.xana)}</div>` : ''}</div>`;
 }
 
 /* --- choose position --- */
