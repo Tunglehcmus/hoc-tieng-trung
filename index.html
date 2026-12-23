@@ -558,11 +558,9 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
 .xmas .hero .xd{position:absolute;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
 .xmas .hero .xd.tl{left:-16px;top:-14px;width:124px}
-.xmas .hero .xd.bow{right:-22px;top:-22px;width:64px}
-@media (max-width:1040px){.xmas .hero .xd.bow{right:-15px}}
 .xmas .hero .xd.br{right:-14px;bottom:-14px;width:106px}
 .xmas .hero > :not(.xframe){position:relative;z-index:1}
-@media (max-width:600px){.xmas .hero .xd.tl{width:78px;left:-10px;top:-10px} .xmas .hero .xd.bow{width:42px;right:-12px;top:-14px} .xmas .hero .xd.br{width:62px;right:-9px;bottom:-12px}}
+@media (max-width:600px){.xmas .hero .xd.tl{width:78px;left:-10px;top:-10px} .xmas .hero .xd.br{width:62px;right:-9px;bottom:-12px}}
 .xmas .pd-head{border-radius:50%;background:#fff8ec;box-shadow:0 0 0 2px #d9b25a,0 2px 6px rgba(0,0,0,.25)}
 .xmas .htab{position:relative}
 /* tuyết phủ mép trên các ô tab: cắt nguyên lớp tuyết từ Trang trí web/A3.jpg → img/xmas/snowcap.webp; 2 lớp neo trái/phải giữ tỉ lệ, đủ phủ ô rộng tới ~340px */
@@ -1222,10 +1220,10 @@ function heroTap(){
 // ---------- Giáng sinh: tự bật 1/12 – 6/1 (thêm ?xmas=1 / ?xmas=0 vào link để ép bật / tắt khi thử) ----------
 const XMAS = (() => { const q = new URLSearchParams(location.search).get('xmas'); if (q) return q === '1';
   const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
-// khung hero kiểu ảnh A4: viền vàng + cành thông góc trên trái, nơ góc trên phải, cành thông + quả thông góc dưới phải
+// khung hero kiểu ảnh A4: viền vàng + cành thông góc trên trái, cành thông + quả thông góc dưới phải
 function xmasHeroDeco(){
   if (!XMAS) return '';
-  return `<span class="xframe" aria-hidden="true"><img class="xd tl" src="img/xmas/deco_tl.webp?v=2" alt=""><img class="xd bow" src="img/xmas/deco_bow.webp" alt=""><img class="xd br" src="img/xmas/deco_br.webp?v=2" alt=""></span>`;
+  return `<span class="xframe" aria-hidden="true"><img class="xd tl" src="img/xmas/deco_tl.webp?v=2" alt=""><img class="xd br" src="img/xmas/deco_br.webp?v=2" alt=""></span>`;
 }
 const XORN = '<i class="orn" style="left:46.25%;top:7.01%;width:13.25%;height:11.05%;background-image:url(img/xmas/o1.webp);--t:2.6s;--d:-0.4s"></i><i class="orn" style="left:25.75%;top:32.61%;width:12.25%;height:9.34%;background-image:url(img/xmas/o2.webp);--t:3.1s;--d:-1.7s"></i><i class="orn" style="left:75.00%;top:46.18%;width:10.25%;height:6.02%;background-image:url(img/xmas/o3.webp);--t:2.3s;--d:-0.9s"></i><i class="orn" style="left:57.75%;top:66.31%;width:11.75%;height:9.52%;background-image:url(img/xmas/o4.webp);--t:2.9s;--d:-2.3s"></i><i class="orn" style="left:13.50%;top:74.30%;width:12.75%;height:9.43%;background-image:url(img/xmas/o5.webp);--t:3.4s;--d:-1.2s"></i>';
 function xmasInit(){
