@@ -551,21 +551,18 @@ mark{background:var(--gold-soft);color:inherit;border-radius:4px;padding:0 2px;b
 .xtree{position:fixed;left:50%;bottom:0;height:min(84vh,880px);aspect-ratio:640/941;transform:translateX(-50%);background:url(img/xmas/tree_bg.webp) center bottom/contain no-repeat;opacity:.14;pointer-events:none;z-index:0}
 :root[data-theme="dark"] .xtree{opacity:.08}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .xtree{opacity:.08}}
-.xmas .hero{overflow:visible;border:1.5px solid #e6c068;box-shadow:var(--shadow),0 0 6px #ffcf5a99,inset 0 0 6px #ffcf5a55}
-.xmas .hero .xframe{position:absolute;inset:-.75px;pointer-events:none;z-index:0;border-radius:inherit}
-.xmas .hero .xb{position:absolute;width:7px;height:7px;transform:translate(-50%,-50%);border-radius:50%;background:#fff4c8;box-shadow:0 0 4px 2px #ffd666,0 0 12px 5px #ffb30066,0 0 22px 8px #ffa50022;animation:twinkle 2.4s ease-in-out infinite;animation-delay:var(--d)}
-.xmas .hero .xw{position:absolute;left:22px;right:22px;height:14px}
-.xmas .hero .xw.t{top:-1px} .xmas .hero .xw.b{bottom:-1px}
-.xmas .hero .xw svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.xmas .hero .xw path{fill:none;stroke:#f0cd78;stroke-width:1.1;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 1.5px #ffc84d)}
+.xmas .hero{--hg:#3f7a2b;overflow:visible;border:1px solid var(--hg);box-shadow:var(--shadow)}   /* thin, same green as the countdown box */
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]).xmas .hero{--hg:#5a9a4c}}
+:root[data-theme="dark"].xmas .hero{--hg:#5a9a4c}
+.xmas .hero .xframe{position:absolute;inset:-.75px;pointer-events:none;border-radius:inherit} .xmas .hero .xframe>*{z-index:0} .xmas .hero .xframe>.br{z-index:2}   /* no z-index on the frame itself: the pine cone lies over the bubble, the rest under it */
 @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.45}}
 .xmas .hero .xd{position:absolute;height:auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.18))}
 .xmas .hero .xd.tl{left:-16px;top:-14px;width:124px}
 .xmas .hero .xd.bow{right:-22px;top:-22px;width:64px}
 @media (max-width:1040px){.xmas .hero .xd.bow{right:-15px}}
-.xmas .hero .xd.br{right:-12px;bottom:-8px;width:106px}
+.xmas .hero .xd.br{right:-14px;bottom:-14px;width:106px}
 .xmas .hero > :not(.xframe){position:relative;z-index:1}
-@media (max-width:600px){.xmas .hero .xd.tl{width:78px;left:-10px;top:-10px} .xmas .hero .xd.bow{width:42px;right:-12px;top:-14px} .xmas .hero .xd.br{width:68px;right:-8px;bottom:-5px} .xmas .hero .xb{width:5px;height:5px}}
+@media (max-width:600px){.xmas .hero .xd.tl{width:78px;left:-10px;top:-10px} .xmas .hero .xd.bow{width:42px;right:-12px;top:-14px} .xmas .hero .xd.br{width:62px;right:-9px;bottom:-12px}}
 .xmas .pd-head{border-radius:50%;background:#fff8ec;box-shadow:0 0 0 2px #d9b25a,0 2px 6px rgba(0,0,0,.25)}
 .xmas .htab{position:relative}
 /* tuyết phủ mép trên các ô tab: cắt nguyên lớp tuyết từ Trang trí web/A3.jpg → img/xmas/snowcap.webp; 2 lớp neo trái/phải giữ tỉ lệ, đủ phủ ô rộng tới ~340px */
@@ -1225,21 +1222,10 @@ function heroTap(){
 // ---------- Giáng sinh: tự bật 1/12 – 6/1 (thêm ?xmas=1 / ?xmas=0 vào link để ép bật / tắt khi thử) ----------
 const XMAS = (() => { const q = new URLSearchParams(location.search).get('xmas'); if (q) return q === '1';
   const d = new Date(); return d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6); })();
-// khung hero kiểu ảnh A4: dây đèn quanh viền + cành thông góc trên trái, nơ góc trên phải, cành thông + quả thông góc dưới phải
+// khung hero kiểu ảnh A4: viền vàng + cành thông góc trên trái, nơ góc trên phải, cành thông + quả thông góc dưới phải
 function xmasHeroDeco(){
   if (!XMAS) return '';
-  // dây đèn võng như ảnh A4: dây mảnh lượn qua lại mép viền, bóng treo ở chỗ võng (trên & dưới), vài bóng nằm trên 2 cạnh bên
-  const strip = (cls, xs, up) => {
-    const Y = up ? 8 : 6, H = up ? 1 : 13, hump = up ? -5 : 19;   // viewBox 1000×14: bóng ở Y, dây chạm viền ở H
-    let d = `M0 ${H}`, px = 0;
-    xs.forEach(x => { const X = x * 10; d += ` Q${(px + X) / 2} ${px ? hump : H} ${X} ${Y}`; px = X; });
-    d += ` Q${(px + 1000) / 2} ${hump} 1000 ${H}`;
-    const bulbs = xs.map((x, i) => `<i class="xb" style="left:${x}%;top:${Y / 14 * 100}%;--d:-${(i * .53 % 2.4).toFixed(2)}s"></i>`).join('');
-    return `<span class="xw ${cls}"><svg viewBox="0 0 1000 14" preserveAspectRatio="none"><path d="${d}"/></svg>${bulbs}</span>`;
-  };
-  const side = [['left:0;top:38%', 1], ['left:0;top:72%', 2], ['left:100%;top:30%', 3], ['left:100%;top:58%', 4]]
-    .map(([pos, i]) => `<i class="xb" style="${pos};--d:-${i * .7}s"></i>`).join('');
-  return `<span class="xframe" aria-hidden="true">${strip('t', [7, 18, 32, 45, 57, 70, 83, 93], true)}${strip('b', [5, 16, 27, 39, 52, 64, 76, 88], false)}${side}<img class="xd tl" src="img/xmas/deco_tl.webp" alt=""><img class="xd bow" src="img/xmas/deco_bow.webp" alt=""><img class="xd br" src="img/xmas/deco_br.webp" alt=""></span>`;
+  return `<span class="xframe" aria-hidden="true"><img class="xd tl" src="img/xmas/deco_tl.webp?v=2" alt=""><img class="xd bow" src="img/xmas/deco_bow.webp" alt=""><img class="xd br" src="img/xmas/deco_br.webp?v=2" alt=""></span>`;
 }
 const XORN = '<i class="orn" style="left:46.25%;top:7.01%;width:13.25%;height:11.05%;background-image:url(img/xmas/o1.webp);--t:2.6s;--d:-0.4s"></i><i class="orn" style="left:25.75%;top:32.61%;width:12.25%;height:9.34%;background-image:url(img/xmas/o2.webp);--t:3.1s;--d:-1.7s"></i><i class="orn" style="left:75.00%;top:46.18%;width:10.25%;height:6.02%;background-image:url(img/xmas/o3.webp);--t:2.3s;--d:-0.9s"></i><i class="orn" style="left:57.75%;top:66.31%;width:11.75%;height:9.52%;background-image:url(img/xmas/o4.webp);--t:2.9s;--d:-2.3s"></i><i class="orn" style="left:13.50%;top:74.30%;width:12.75%;height:9.43%;background-image:url(img/xmas/o5.webp);--t:3.4s;--d:-1.2s"></i>';
 function xmasInit(){
