@@ -2080,7 +2080,7 @@ function renderKewen(o, q){
   q.innerHTML = metaLine(o) + `<div class="kw">
     <div class="kwtabs">${sib.map(x => `<button class="chip" data-kw="${x.key}" aria-pressed="${x.key === o.key}">${esc(x.lb)}</button>`).join('')}</div>
     <h3 class="kwt"><span class="zh">${esc(o.title)}</span><small>${esc(o.tvi)}</small></h3>
-    <div class="kwa"><span data-kaud></span>${o.tts ? '<small>🔈 Sách không kèm file nghe bài này — audio đọc bằng giọng 晓秋</small>' : ''}</div>
+    <div class="kwa"><span data-kaud></span>${o.tts ? '<small>🔈 Sách không kèm file nghe bài này — audio đọc bằng giọng 晓秋 (một số chỗ đọc chưa chuẩn, ví dụ 拜拜,...)</small>' : ''}</div>
     <div class="kwopt"><label class="tog"><input type="checkbox" id="kwvi" ${vi ? 'checked' : ''}> Hiện bản dịch</label>
       <span class="lsn-sp">Tốc độ: ${[0.75, 0.9, 1, 1.25].map(v => `<button class="chip" data-rate="${v}" aria-pressed="${(st.rate || 1) === v}">${v}×</button>`).join('')}</span></div>
     <p class="hint" style="margin:6px 0 0">Bấm ▶ trên trình phát để nghe cả bài (câu đang đọc được tô màu), hoặc bấm vào một câu để nghe riêng câu đó. <b class="kwred">Chữ đỏ</b> là từ mới: bấm vào để mở thẻ từ.</p>
