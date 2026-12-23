@@ -329,7 +329,9 @@ button.mk:hover{transform:scale(1.15)}
 .cz{font-family:var(--zh);font-size:19px;line-height:2.3;margin:6px 0 4px} .cz p{margin:0 0 6px} .cz .spk{font-family:var(--ui);font-size:15px;margin-right:4px}
 .czi{font:inherit;font-size:18px;line-height:1.35;height:1.75em;vertical-align:baseline;padding:0 6px;margin:0 2px;border:0;border-bottom:2px solid var(--cc,var(--accent));background:var(--tt,var(--accent-soft));border-radius:6px 6px 0 0;color:var(--ink);max-width:100%}
 .xcbar{margin:0 0 14px} .xcbar .row{gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0} .xcbar .lb{color:var(--muted);font-size:14px} .xcbar select{flex:1;min-width:220px;font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink)} .xcbar .seg{display:inline-flex;gap:0} .xcbar .seg .btn:first-child{border-radius:10px 0 0 10px} .xcbar .seg .btn:last-child{border-radius:0 10px 10px 0;margin-left:-1px} .psg.below{margin-top:16px} .psg.below:not([open]) .mx::before{content:'Xem lại '}
-.xctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 6px;overflow-x:auto} .xctabs button{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap} .xctabs button.on{color:var(--cc,var(--accent));border-bottom-color:var(--cc,var(--accent))} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px} .swtabs small{display:block;font-weight:600} .swtabs i{font-style:normal} @media(max-width:620px){.swtabs{gap:0} .swtabs button{flex:1 1 0;padding:9px 2px;font-size:15px} .swtabs i{display:none}}
+.xctabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:12px 0 6px;overflow-x:auto} .xctabs button{font:inherit;font-weight:700;font-size:16px;padding:10px 16px;border:0;border-bottom:3px solid transparent;background:none;color:var(--muted);cursor:pointer;white-space:nowrap} .xctabs button.on{color:var(--cc,var(--accent));border-bottom-color:var(--cc,var(--accent))} .xcst{color:var(--muted);font-size:14px;margin:6px 0 4px} .swbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:4px 0 12px} .swbar .row{margin:0 0 0 auto} .swbar .btn.sm{padding:6px 11px;font-size:13px}
+.dotsec{flex:1 0 100%;font-size:13px;color:var(--muted);margin:6px 0 0} .dotsec b{font-family:var(--zh)} .dots:has(.dotsec){max-height:none} .swtabs{gap:2px;margin:0;padding:3px;border:1px solid var(--line);border-radius:12px;background:var(--chip)} .swtabs button{padding:5px 11px;font-size:15px;border:0;border-radius:9px} .swtabs button.on{background:var(--cc,var(--accent));color:#fff} .swtabs small{margin-left:5px;font-weight:600;font-size:12px;opacity:.8}
+@media(max-width:620px){.swtabs{width:100%} .swtabs button{flex:1 1 0;padding:5px 1px;font-size:14px;line-height:1.25} .swtabs small{display:block;margin:0;font-size:11px} .swbar .row{margin:0;width:100%} .swbar .seg{display:flex;width:100%} .swbar .seg .btn{flex:1}}
 .cz.xc{line-height:2.5} .czs{font:inherit;font-size:18px;min-width:5.2em;height:1.75em;padding:0 8px;margin:0 3px;border:0;border-bottom:2px dashed var(--muted);background:transparent;color:var(--ink);cursor:pointer;vertical-align:baseline;border-radius:6px 6px 0 0}
 .czs.on{border-bottom-style:solid;border-bottom-color:var(--cc,var(--accent));background:var(--tt,var(--accent-soft));font-weight:700} .czs.sel{outline:2px solid var(--cc,var(--accent));outline-offset:1px}
 .czbank{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 4px} .czw{font-family:var(--zh);font-size:20px;padding:6px 18px;border-radius:999px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer} .czw:hover{border-color:var(--cc,var(--accent))} .czw.used{opacity:.3;cursor:default}
@@ -1626,19 +1628,19 @@ function showFlags(){
 
 /* ---------------- Session ---------------- */
 let S = null;
-// set swd = translation part of 商务致胜3, shown inside the lessons of set sw3 (anh 2026-12-24): one page per lesson, tabs 练习 · 主课文 · 副课文 · 语言点 · 写作.
+// set swd = translation part of 商务致胜3, shown inside the lessons of set sw3 (anh 2026-12-24): one page per lesson, tabs 练习 · 翻译 (all four parts in one list, part names only split the number grid).
 // Every sentence is two items, key …-v (Việt → Trung) and …-z (Trung → Việt); lessons without swd items show the exercises only
-let SWDIR = 'vz', SWP = 'm'; try { SWDIR = localStorage.getItem('yx-swdir') === 'zv' ? 'zv' : 'vz'; } catch(e){}
+let SWDIR = 'vz'; try { SWDIR = localStorage.getItem('yx-swdir') === 'zv' ? 'zv' : 'vz'; } catch(e){}
 const SWPARTS = [['m', '主课文', 'Bài khóa chính'], ['s', '副课文', 'Bài khóa phụ'], ['g', '语言点', 'Ngữ pháp'], ['w', '写作', 'Viết']];
-const swItems = (k, part) => ITEMS.filter(o => o.set === 'swd' && o.exam === k && o.key.endsWith('-' + SWDIR[0]) && (!part || o.key.split('-')[2] === part));   // by key: dir and part are not known before data/swd.json is loaded
+const swItems = k => ITEMS.filter(o => o.set === 'swd' && o.exam === k && o.key.endsWith('-' + SWDIR[0]));   // by key: dir is not known before data/swd.json is loaded
 function swBar(){
-  const k = S.opt.exam, on = S.opt.set === 'swd' ? SWP : 'x';
+  const k = S.opt.exam, on = S.opt.set === 'swd' ? 'd' : 'x';
   if (!k || !['sw3', 'swd'].includes(S.opt.set) || !swItems(k).length) return '';
-  const tab = (v, zh, vi, l) => `<button class="${on === v ? 'on' : ''}" data-swtab="${v}"><span style="font-family:var(--zh)">${zh}</span><small><i>${vi} · </i>${l.filter(o => st.res[o.key]).length}/${l.length}</small></button>`;
-  return `<div class="xcbar"><div class="xctabs swtabs">${tab('x', '练习', 'Bài tập', ITEMS.filter(o => o.set === 'sw3' && o.exam === k))}${SWPARTS.map(([v, zh, vi]) => [v, zh, vi, swItems(k, v)]).filter(x => x[3].length).map(x => tab(...x)).join('')}</div>
-    ${on === 'x' ? '' : `<div class="row"><span class="lb">Chiều dịch</span><span class="seg">${[['vz', 'Việt → Trung'], ['zv', 'Trung → Việt']].map(([v, n]) => `<button class="btn sm${SWDIR === v ? ' primary' : ''}" data-swdir="${v}">${n}</button>`).join('')}</span></div>`}</div>`;
+  const tab = (v, zh, vi, l) => `<button class="${on === v ? 'on' : ''}" data-swtab="${v}"><span style="font-family:var(--zh)">${zh}</span><small>${vi} · ${l.filter(o => st.res[o.key]).length}/${l.length}</small></button>`;
+  return `<div class="xcbar swbar"><div class="xctabs swtabs">${tab('x', '练习', 'Bài tập', ITEMS.filter(o => o.set === 'sw3' && o.exam === k))}${tab('d', '翻译', 'Luyện dịch', swItems(k))}</div>
+    ${on === 'x' ? '' : `<div class="row"><span class="seg">${[['vz', 'Việt → Trung'], ['zv', 'Trung → Việt']].map(([v, n]) => `<button class="btn sm${SWDIR === v ? ' primary' : ''}" data-swdir="${v}">${n}</button>`).join('')}</span></div>`}</div>`;
 }
-function swTab(v){ const k = S.opt.exam; if (v !== 'x') SWP = v; startSession({set: v === 'x' ? 'sw3' : 'swd', exam: k}); }
+function swTab(v){ const k = S.opt.exam; startSession({set: v === 'x' ? 'sw3' : 'swd', exam: k}); }
 function swTurn(dir){   // stays on the same sentence
   const cur = S.list[S.i]; SWDIR = dir; try { localStorage.setItem('yx-swdir', dir); } catch(e){}
   startSession(S.opt); if (!cur) return;
@@ -1648,7 +1650,7 @@ function startSession(opt){
   if (!need(opt.set ? [opt.set] : opt.review ? ITEMS.filter(o => (opt.star ? everWrong(o.key) : isWrong(o)) && (!opt.qtype || qType(o) === opt.qtype)).map(sidOf) : ['book'], () => startSession(opt))) return;
   leaveQ();
   let list = opt.review ? ITEMS.filter(o => (opt.star ? everWrong(o.key) : isWrong(o)) && (!opt.qtype || qType(o) === opt.qtype))
-           : opt.set ? ITEMS.filter(o => o.set === opt.set && (!opt.exam || o.exam === opt.exam) && (!opt.part || o.part === opt.part) && (!opt.xpart || o.part !== opt.xpart) && (!opt.pid || o.pid === opt.pid) && (!opt.sp || o.sp === opt.sp) && (!opt.kind || o.kind === opt.kind) && (!opt.qcat || o.cat === opt.qcat) && (opt.set !== 'swd' || o.dir === SWDIR && o.part === SWP))
+           : opt.set ? ITEMS.filter(o => o.set === opt.set && (!opt.exam || o.exam === opt.exam) && (!opt.part || o.part === opt.part) && (!opt.xpart || o.part !== opt.xpart) && (!opt.pid || o.pid === opt.pid) && (!opt.sp || o.sp === opt.sp) && (!opt.kind || o.kind === opt.kind) && (!opt.qcat || o.cat === opt.qcat) && (opt.set !== 'swd' || o.dir === SWDIR))
            : ITEMS.filter(o => o.cat === opt.cat && inLesson(o));
   S = {opt, base: list, list: [...list], i: 0, shuffle: false, onlyNew: false};
   if (opt.mix) { S.shuffle = true; return applyFilters(); }   // q1p "Ôn trộn" / 趋向补语 tổng hợp
@@ -1694,7 +1696,7 @@ function render(){
       <span class="pos">Câu ${S.i+1} / ${S.list.length}</span>
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
-    <div class="dots"${S.opt.kwret ? ' style="display:none"' : ''}>${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>
+    <div class="dots"${S.opt.kwret ? ' style="display:none"' : ''}>${S.list.map((x,k) => { const r = st.res[x.key]; const sp = x.set === 'swd' && S.opt.set === 'swd' && !S.shuffle && (!k || S.list[k-1].part !== x.part) ? SWPARTS.find(p => p[0] === x.part) : null; return `${sp ? `<span class="dotsec"><b>${sp[1]}</b> ${sp[2]}</span>` : ''}<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}">${k+1}</button>` }).join('')}</div>
     ${!S.opt.srs && !S.opt.kwret && S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   $('#back').onclick = S.opt.kwret ? () => backToKewen(S.opt.kwret) : S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.srs ? showHome : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : S.opt.set === 'q1p' ? () => showGram(S.opt.exam, 'q1g') : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
@@ -1744,7 +1746,7 @@ function metaLine(o){
     : o.set === 'jc3' ? `<span class="tag">汉语教程3下 · ${examName(o.set, o.exam)}</span><span class="tag">${o.part === 'zh' ? '综合填空 · Đoạn văn điền từ' : o.part === 'gc' ? '改错句 · Sửa câu sai' : '选词填空' + (o.sec ? ' ' + o.sec : '') + ' · Chọn từ điền'}</span><span>${o.part === 'zh' ? czBlanks(o).length + ' chỗ trống' : `Câu (${o.num})`}</span>`
     : o.set === 'kw1' ? `<span class="tag">桥梁1 · ${examName(o.set, o.exam)}</span><span class="tag">${esc(o.lb)}</span><span>${o.sents.length} câu</span>`
     : o.set === 'dapei' ? `<span class="tag">桥梁1 · ${examName(o.set, o.exam)}</span><span class="tag">词语搭配 · <span style="font-family:var(--zh)">${esc(o.word)}</span></span><span>Câu ${o.num}</span>`
-    : o.set === 'swd' ? `<span class="tag">商务致胜3 · ${examName(o.set, o.exam)}</span><span class="tag">${esc(o.grp)} · ${o.dir === 'zv' ? 'Trung → Việt' : 'Việt → Trung'}</span><span>${o.long ? 'Dịch cả đoạn' : 'Câu ' + o.num}</span>`
+    : o.set === 'swd' ? `<span class="tag">商务致胜3 · ${examName(o.set, o.exam)}</span><span class="tag">${esc(o.grp)} · ${o.dir === 'zv' ? 'Trung → Việt' : 'Việt → Trung'}</span><span>Câu ${ITEMS.filter(x => x.set === 'swd' && x.exam === o.exam && x.dir === o.dir).indexOf(o) + 1}${o.long ? ' · dịch cả đoạn' : ''}</span>`
     : o.set === 'th3' ? `<span class="tag">${esc(examName(o.set, o.exam).replace(/\s*\(.*$/, ''))}</span><span class="tag">${esc(o.grp)} · ${o.dir === 'zv' ? 'Trung → Việt' : 'Việt → Trung'}</span><span>Câu ${o.num}</span>`
     : o.set === 'dich' ? `<span class="tag">${groupName(o.set, o.exam) ? esc(groupName(o.set, o.exam)) : '桥梁1 · ' + examName(o.set, o.exam)}</span><span class="tag">越汉翻译 · Dịch Việt → Trung</span><span>Câu ${o.num}</span>`
     : o.set === 'hsk8' ? `<span class="tag">HSK语法篇 · ${examName(o.set, o.exam)}</span><span class="tag">${esc((((setInfo(o.set).parts || {})[o.exam] || {})[o.part] || '').split(' · ')[0])}</span><span>Câu ${o.num}${o.bookPage ? ' · trang sách ' + o.bookPage : ''}</span>`
