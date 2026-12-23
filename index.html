@@ -1248,7 +1248,7 @@ function xmasInit(){
   document.body.insertAdjacentHTML('afterbegin', `<div class="xtree" aria-hidden="true"></div><div class="xbam l" aria-hidden="true">${XORN}</div><div class="xbam r" aria-hidden="true">${XORN}</div>`);
 }
 function heroHtml(wrongN){
-  const s = stats(ITEMS.filter(o => st.lesson === 'all' ? o.set !== 'q1p' : inLesson(o)));
+  const s = stats(ITEMS.filter(o => o.set !== 'q1p'));   // whole site, like the header and wrongN: never only the chosen Bài
   let hi, say, act = '';
   if (!unlocked()) {
     return `<section class="lockbar"><div class="mascot">${panda('normal')}</div>
