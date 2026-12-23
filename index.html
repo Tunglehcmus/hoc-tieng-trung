@@ -117,10 +117,10 @@ button.sync{border:none;cursor:pointer;font-family:inherit}
 .xcd .xr b{font-size:54px;line-height:1;font-weight:800;color:var(--xt)} .xcd .xr.now b{font-size:25px} .xcd .xr small{color:var(--ink);font-weight:700;font-size:13.5px}
 .xcd .xr img{position:absolute;left:31%;top:83%;width:43%}
 .xcd .xd4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-self:stretch}
-.xcd .xday{position:relative;z-index:1;padding:11px 12px;border-radius:14px;background:var(--xd);border:1px solid var(--xl);min-width:0} .xcd .xday.next{background:var(--xn);border:2px solid var(--xg);padding:10px 11px} .xcd .xday.past{opacity:.5}
+.xcd .xday{position:relative;z-index:1;padding:11px 8px 11px 9px;border-radius:14px;background:var(--xd);border:1px solid var(--xl);min-width:0} .xcd .xday.next{background:var(--xn);border:2px solid var(--xg);padding:10px 7px 10px 8px} .xcd .xday.past{opacity:.5}
 .xcd .xday>b{display:block;font-size:16px;font-weight:800;margin-bottom:4px;color:var(--xh)}
 .xcd .xs{font-size:14px;line-height:1.35;font-weight:600;padding:4px 0} .xcd .xs small{display:block;color:var(--muted);font-size:12.5px}
-.xcd .xg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px} .xcd .xg button{font:inherit;font-size:12px;font-weight:700;padding:3px 7px;border-radius:99px;border:1.5px solid var(--xg);background:var(--paper);color:var(--xh);cursor:pointer} .xcd .xg button:hover{background:var(--xg);color:#fff} .xcd .xg button:focus-visible{outline:2px solid var(--gold)}
+.xcd .xg{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px} .xcd .xg button{font:inherit;font-size:12px;font-weight:700;padding:3px 7px;border-radius:99px;border:1.5px solid var(--xg);background:var(--paper);color:var(--xh);cursor:pointer} .xcd .xg button:first-child:nth-last-child(3),.xcd .xg button:first-child:nth-last-child(3)~button{padding:3px 5px} .xcd .xg button:hover{background:var(--xg);color:#fff} .xcd .xg button:focus-visible{outline:2px solid var(--gold)}
 @media (max-width:760px){.xcd{grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;margin-top:44px;padding:32px 16px 40px} .xcd .xd4{display:contents} .xcd .xr{grid-column:span 5;justify-self:center;width:112px;height:112px} .xcd .xr b{font-size:40px} .xcd .xr.now b{font-size:19px} .xcd .xr small{font-size:11.5px}
   .xcd .xday{grid-column:span 4;order:2;align-self:stretch;padding:8px 7px} .xcd .xday.next{grid-column:span 7;order:1;padding:8px 10px} .xcd .xday:not(.next)>b{font-size:12.5px} .xcd .xday:not(.next) .xs{font-size:12.5px}
   .xcd .xk{width:20px;height:20px} .xcd .tl{left:4px;top:-34px;width:78px} .xcd .tr{right:4px;top:-34px;width:82px} .xcd .bl{left:21px;width:62px} .xcd .br{right:21px;width:70px}
@@ -1809,7 +1809,7 @@ function holdQ(o){ if (!S.opt.srs || S.done.has(o.key)) return; if (HOLD && HOLD
 /* ---- exam countdown on the home page: counts by day, hides itself after the last exam. go: buttons under the subject, each opens a tab (+ folder) or a set ---- */
 const EXAMS = [
   {d: [2027, 1, 6], t: 'Thứ Tư 6/1', l: [{n: 'Ngữ pháp trung cấp 2', ca: 1, go: [{lb: '语法', set: 'q1g'}, {lb: '课文', set: 'kw1'}]}, {n: 'Dịch trung cấp 2', ca: 2, go: [{lb: 'Dịch VD', set: 'dich'}, {lb: 'Thực hành', set: 'th3'}]}]},
-  {d: [2027, 1, 7], t: 'Thứ Năm 7/1', l: [{n: 'Hán TM', ca: 1, go: [{lb: '商务致胜3', set: 'sw3'}]}, {n: 'Đọc hiểu TC', ca: 2, go: [{lb: 'Ôn tập CK', set: 'fz', exam: 6}]}]},
+  {d: [2027, 1, 7], t: 'Thứ Năm 7/1', l: [{n: 'Hán TM', ca: 1, go: [{lb: '商务致胜3', set: 'sw3'}]}, {n: 'Đọc hiểu TC', ca: 2, go: [{lb: 'Ôn CK', set: 'fz', exam: 6}, {lb: '中级 II', set: 'read'}, {lb: 'HSK6', set: 'xl6'}]}]},
   {d: [2027, 1, 8], t: 'Thứ Sáu 8/1', l: [{n: 'Khẩu ngữ TC1'}]},
   {d: [2027, 1, 9], t: 'Thứ Bảy 9/1', l: [{n: 'Nghe trung cấp 1', ca: 2, go: [{lb: 'Nghe TC1', tab: 'add', folder: 'ngtc1'}]}]}];
 // frame: 回纹 corners, name plaque with clouds, bamboo and plum branches cut out of the picture anh sent
