@@ -231,20 +231,20 @@ details.gp>summary{position:relative;padding-right:34px !important} details.gp>s
 .gparts .btn{display:grid;text-align:left;border-radius:16px;padding:10px 14px} .gparts .btn small{color:var(--muted);font-weight:700}
 .gparts .btn.done{border-color:var(--cc)}
 .xw div{margin:3px 0} .xw div.ok{color:var(--ok);font-weight:700} .xw i{color:var(--muted);font-style:normal;font-size:.9em}
-.lrows{columns:2;column-gap:28px}   /* anh chọn Mẫu 3, 2026-12-24: one compact line per lesson, two columns */
-.lrow{break-inside:avoid;display:grid;grid-template-columns:26px 92px minmax(0,1fr);gap:8px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)}
-.lrow .ln{font-weight:800;color:var(--accent-2)} .lrow .lt{font-weight:700;font-size:14px;line-height:1.35}
-.lrow .lc{display:flex;flex-wrap:wrap;gap:6px} .lrow .lc .btn{padding:3px 11px;font-size:14px;white-space:nowrap} .lrow .lc .btn small{color:var(--muted);font-weight:700;margin-left:5px}
-.lrow .lc .btn.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .lrow .lc .btn.done small{color:inherit}
 .xrows{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:4px 22px}
 .xrow{display:grid;grid-template-columns:158px minmax(0,1fr);gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line)} .xrow:first-child{border-top:0}
 .xrow .lt b{display:block;font-family:var(--zh);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:.5px;color:var(--ink)} .xrow .lt small{font-size:14px;font-weight:600;color:var(--muted)}
 .xrow .lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
-.xrow .xb{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 8px 8px;text-align:center;font-family:var(--ui);font-size:18px;font-weight:800;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s} .xrow .xb:hover{border-color:var(--cc);background:var(--tt,var(--paper))}
-.xrow .xb small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)} .xrow .xb.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .xrow .xb.done small{color:inherit}
+.xb{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 8px 8px;text-align:center;font-family:var(--ui);font-size:18px;font-weight:800;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s} .xb:hover{border-color:var(--cc);background:var(--tt,var(--paper))}
+.xb small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)} .xb.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .xb.done small{color:inherit}
 .xrow .gk{position:absolute;top:-8px;right:-6px;padding:2px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:1.3}
-@media (max-width:600px){.xrows{padding:2px 14px} .xrow{grid-template-columns:minmax(0,1fr);gap:9px;padding:13px 0} .xrow .lt{display:flex;align-items:baseline;gap:9px} .xrow .lt b{font-size:19px} .xrow .lc{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px} .xrow .xb{font-size:16px}}
-@media (max-width:760px){.lrows{columns:1}} @media (max-width:600px){.lrow .lc .btn{padding:6px 11px}}
+@media (max-width:600px){.xrows{padding:2px 14px} .xrow{grid-template-columns:minmax(0,1fr);gap:9px;padding:13px 0} .xrow .lt{display:flex;align-items:baseline;gap:9px} .xrow .lt b{font-size:19px} .xrow .lc{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px} .xb{font-size:16px}}
+.lrows{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:4px 22px}   /* anh chọn Mẫu 3, 2026-12-24: one line per lesson, two columns; same look as .xrows */
+.lrow{display:grid;grid-template-columns:24px 98px minmax(0,1fr);gap:8px;align-items:center;padding:10px 0;border-top:1px solid var(--line)} .lrow.top{border-top:0}
+.lrow .ln{font-size:16px;font-weight:800;color:var(--accent-2);font-variant-numeric:tabular-nums} .lrow .lt{font-family:var(--zh);font-weight:700;font-size:18px;line-height:1.35;white-space:nowrap}
+.lrow .lc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.lrow .xb{padding:6px 2px 5px;border-radius:12px;font-family:var(--zh);font-size:15px;font-weight:700} .lrow .xb small{margin-top:1px;font-family:var(--ui);font-size:12px}
+@media (max-width:900px){.lrows{display:block} .lrow.top:not(:first-child){border-top:1px solid var(--line)}} @media (max-width:600px){.lrows{padding:2px 14px} .lrow .lc{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dictbox{margin:18px 0 6px;padding:14px 16px 16px;border:2px solid var(--cc);border-radius:22px;background:linear-gradient(135deg,var(--tt),transparent 75%);box-shadow:0 6px 22px -12px var(--cc)}
 .dictbox .dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px} .dictbox .dh b{font-size:19px} .dictbox .dh b .zh{font-family:var(--zh);font-size:22px;color:var(--cc)}
 .dictbox .dh small{color:var(--muted);font-weight:700} .dictbox .badge{background:var(--cc);color:var(--on-accent);font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
@@ -1038,9 +1038,9 @@ function showGram(k, id = 'ngf'){
     ${noteOnly(id) ? `<div class="row" style="margin-top:12px">${(n => n ? `<button class="btn" data-go="${n}" data-top="1">Bài tiếp: ${esc(examName(id, n).replace(/^[\d–]+\s+/, ''))} →</button>` : '')(examNums(id)[examNums(id).indexOf(k) + 1])}</div>` : `<h2><span class="zh">练习</span> Bài tập (có đáp án)</h2>
     ${id === 'tl' && k === 6 ? (() => { const lb = p => (((x.parts || {})[k] || {})[p] || p).split(' · '), rows = [];
       parts.forEach(p => { const [l, t] = lb(p); let r = rows.find(r => r.l === l); if (!r) rows.push(r = {l, ps: []}); r.ps.push([p, t]); });
-      return `<div class="lrows" style="${catVars(setVar(id))}">${rows.map(r => { const [zh, ...nm] = r.l.split(' ');
-        return `<div class="lrow"><b class="ln" title="${esc(zh)}">${lsnNo(zh)}</b><div class="lt">${esc(nm.join(' '))}</div><div class="lc">${r.ps.map(([p, t]) => { const s = stats(all.filter(o => o.part === p));
-          return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}">${esc(t)}<small>${s.done}/${s.total}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`; })() :
+      return `<div class="lrows" style="${catVars(setVar(id))};--r:${Math.ceil(rows.length / 2)}">${rows.map((r, i) => { const [zh, ...nm] = r.l.split(' ');
+        return `<div class="lrow${i % Math.ceil(rows.length / 2) ? '' : ' top'}"><b class="ln" title="${esc(zh)}">${lsnNo(zh)}</b><div class="lt">${esc(nm.join(' '))}</div><div class="lc">${r.ps.map(([p, t]) => { const s = stats(all.filter(o => o.part === p));
+          return `<button class="xb ${s.done === s.total ? 'done' : ''}" data-part="${p}">${esc(t)}<small>${s.done === s.total ? '✓ ' : ''}${s.done}/${s.total}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`; })() :
     `<div class="cl gparts" style="${catVars(setVar(id))}">${parts.filter(p => !(isLsn(id) && p === 'dict')).map(p => { const l = all.filter(o => o.part === p), s = stats(l);
       return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}"><span>${esc(((x.parts || {})[k] || {})[p] || p)}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div>`}
     <div class="row" style="margin-top:12px"><button class="btn primary" id="allg">Làm cả bài (${all.length} câu)</button></div>`}`;
