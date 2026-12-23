@@ -1809,7 +1809,7 @@ function holdQ(o){ if (!S.opt.srs || S.done.has(o.key)) return; if (HOLD && HOLD
 /* ---- exam countdown on the home page: counts by day, hides itself after the last exam. go: buttons under the subject, each opens a tab (+ folder) or a set ---- */
 const EXAMS = [
   {d: [2027, 1, 6], t: 'Thứ Tư 6/1', l: [{n: 'Ngữ pháp trung cấp 2', ca: 1, go: [{lb: '语法', set: 'q1g'}, {lb: '课文', set: 'kw1'}]}, {n: 'Dịch trung cấp 2', ca: 2, go: [{lb: 'Dịch VD', set: 'dich'}, {lb: 'Thực hành', set: 'th3'}]}]},
-  {d: [2027, 1, 7], t: 'Thứ Năm 7/1', l: [{n: 'Hán TM', ca: 1, go: [{lb: '商务致胜3', set: 'sw3'}]}, {n: 'Đọc hiểu TC', ca: 2, go: [{lb: 'Đọc hiểu', tab: 'read'}]}]},
+  {d: [2027, 1, 7], t: 'Thứ Năm 7/1', l: [{n: 'Hán TM', ca: 1, go: [{lb: '商务致胜3', set: 'sw3'}]}, {n: 'Đọc hiểu TC', ca: 2, go: [{lb: 'Ôn tập CK', set: 'fz', exam: 6}]}]},
   {d: [2027, 1, 8], t: 'Thứ Sáu 8/1', l: [{n: 'Khẩu ngữ TC1'}]},
   {d: [2027, 1, 9], t: 'Thứ Bảy 9/1', l: [{n: 'Nghe trung cấp 1', ca: 2, go: [{lb: 'Nghe TC1', tab: 'add', folder: 'ngtc1'}]}]}];
 // frame: 回纹 corners, name plaque with clouds, bamboo and plum branches cut out of the picture anh sent
@@ -1828,6 +1828,7 @@ function examBox(now = Date.now()){
 }
 function bindExam(){
   app.querySelectorAll('.xcd [data-ex]').forEach(b => b.onclick = () => { const [k, j, m] = b.dataset.ex.split('.'), e = EXAMS[k].l[j].go[m];
+    if (e.exam) return showReadLesson(e.exam, e.set);   // straight into one lesson of a 阅读 set
     if (e.set) return showExams(e.set);
     try { localStorage.setItem('yx-htab', e.tab); e.folder ? localStorage.setItem('yx-hfolder', e.folder) : localStorage.removeItem('yx-hfolder'); } catch (x) {}
     showHome(); $('#htabs').scrollIntoView({block: 'start'}); });
