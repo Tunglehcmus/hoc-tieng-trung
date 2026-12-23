@@ -1808,7 +1808,7 @@ function holdQ(o){ if (!S.opt.srs || S.done.has(o.key)) return; if (HOLD && HOLD
   HOLD = {key: o.key, r}; delete st.res[o.key]; FC.key = MUL.key = CZ.key = PK.key = ORD.key = null; }
 /* ---- exam countdown on the home page: counts by day, hides itself after the last exam. go: buttons under the subject, each opens a tab (+ folder) or a set ---- */
 const EXAMS = [
-  {d: [2027, 1, 6], t: 'Thứ Tư 6/1', l: [{n: 'Ngữ pháp trung cấp 2', ca: 1, go: [{lb: '语法知识点', set: 'q1g'}, {lb: '桥梁1', tab: 'add', folder: 'qiao1'}]}, {n: 'Dịch trung cấp 2', ca: 2, go: [{lb: 'Dịch', set: 'dich'}, {lb: 'Thực hành TC', set: 'th3'}]}]},
+  {d: [2027, 1, 6], t: 'Thứ Tư 6/1', l: [{n: 'Ngữ pháp trung cấp 2', ca: 1, go: [{lb: '语法知识点', set: 'q1g'}, {lb: '课文', set: 'kw1'}]}, {n: 'Dịch trung cấp 2', ca: 2, go: [{lb: 'Dịch', set: 'dich'}, {lb: 'Thực hành TC', set: 'th3'}]}]},
   {d: [2027, 1, 7], t: 'Thứ Năm 7/1', l: [{n: 'Hán TM', ca: 1, go: [{lb: '商务致胜3', set: 'sw3'}]}, {n: 'Đọc hiểu TC', ca: 2, go: [{lb: 'Đọc hiểu', tab: 'read'}]}]},
   {d: [2027, 1, 8], t: 'Thứ Sáu 8/1', l: [{n: 'Khẩu ngữ TC1'}]},
   {d: [2027, 1, 9], t: 'Thứ Bảy 9/1', l: [{n: 'Nghe trung cấp 1', ca: 2, go: [{lb: 'Nghe TC1', tab: 'add', folder: 'ngtc1'}]}]}];
