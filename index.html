@@ -231,12 +231,12 @@ details.gp>summary{position:relative;padding-right:34px !important} details.gp>s
 .gparts .btn{display:grid;text-align:left;border-radius:16px;padding:10px 14px} .gparts .btn small{color:var(--muted);font-weight:700}
 .gparts .btn.done{border-color:var(--cc)}
 .xw div{margin:3px 0} .xw div.ok{color:var(--ok);font-weight:700} .xw i{color:var(--muted);font-style:normal;font-size:.9em}
-.lrows{display:flex;flex-direction:column;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
-.lrow{display:flex;align-items:center;gap:14px;padding:8px 14px;border-top:1px solid var(--line)} .lrow:first-child{border-top:0}
-.lrow .lt{flex:0 0 150px;font-weight:800} .lrow .lt small{display:block;color:var(--muted);font-weight:700;font-size:.8em}
-.lrow .lc{display:flex;flex-wrap:wrap;gap:8px} .lrow .lc .btn{padding:6px 14px} .lrow .lc .btn small{color:var(--muted);font-weight:700;margin-left:6px}
-.lrow .lc .btn.done{border-color:var(--cc)}
-@media (max-width:600px){.lrow{flex-direction:column;align-items:flex-start;gap:6px}.lrow .lt{flex:none}}
+.lrows{columns:2;column-gap:28px}   /* anh chọn Mẫu 3, 2026-12-24: one compact line per lesson, two columns */
+.lrow{break-inside:avoid;display:grid;grid-template-columns:26px 92px minmax(0,1fr);gap:8px;align-items:center;padding:6px 2px;border-top:1px solid var(--line)}
+.lrow .ln{font-weight:800;color:var(--accent-2)} .lrow .lt{font-weight:700;font-size:14px;line-height:1.35}
+.lrow .lc{display:flex;flex-wrap:wrap;gap:6px} .lrow .lc .btn{padding:3px 11px;font-size:14px;white-space:nowrap} .lrow .lc .btn small{color:var(--muted);font-weight:700;margin-left:5px}
+.lrow .lc .btn.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .lrow .lc .btn.done small{color:inherit}
+@media (max-width:760px){.lrows{columns:1}} @media (max-width:600px){.lrow .lc .btn{padding:6px 11px}}
 .dictbox{margin:18px 0 6px;padding:14px 16px 16px;border:2px solid var(--cc);border-radius:22px;background:linear-gradient(135deg,var(--tt),transparent 75%);box-shadow:0 6px 22px -12px var(--cc)}
 .dictbox .dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px} .dictbox .dh b{font-size:19px} .dictbox .dh b .zh{font-family:var(--zh);font-size:22px;color:var(--cc)}
 .dictbox .dh small{color:var(--muted);font-weight:700} .dictbox .badge{background:var(--cc);color:var(--on-accent);font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
@@ -1031,7 +1031,7 @@ function showGram(k, id = 'ngf'){
     ${id === 'tl' && k === 6 ? (() => { const lb = p => (((x.parts || {})[k] || {})[p] || p).split(' · '), rows = [];
       parts.forEach(p => { const [l, t] = lb(p); let r = rows.find(r => r.l === l); if (!r) rows.push(r = {l, ps: []}); r.ps.push([p, t]); });
       return `<div class="lrows" style="${catVars(setVar(id))}">${rows.map(r => { const [zh, ...nm] = r.l.split(' ');
-        return `<div class="lrow"><div class="lt">${esc(zh)}<small>${esc(nm.join(' '))}</small></div><div class="lc">${r.ps.map(([p, t]) => { const s = stats(all.filter(o => o.part === p));
+        return `<div class="lrow"><b class="ln" title="${esc(zh)}">${lsnNo(zh)}</b><div class="lt">${esc(nm.join(' '))}</div><div class="lc">${r.ps.map(([p, t]) => { const s = stats(all.filter(o => o.part === p));
           return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}">${esc(t)}<small>${s.done}/${s.total}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`; })() :
     `<div class="cl gparts" style="${catVars(setVar(id))}">${parts.filter(p => !(isLsn(id) && p === 'dict')).map(p => { const l = all.filter(o => o.part === p), s = stats(l);
       return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}"><span>${esc(((x.parts || {})[k] || {})[p] || p)}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div>`}
@@ -1067,6 +1067,8 @@ function practiceBox(id, k){
       : `<div class="row" style="margin-top:12px"><button class="btn primary" data-pp="mix">🔀 Ôn trộn cả bài (${all.length} câu)</button><button class="btn" data-pp="*">Làm cả bài theo thứ tự</button></div>
     <p class="hint" style="margin:8px 0 0">Ôn trộn: trộn mọi điểm của bài, không ghi tên điểm ở đầu câu — dùng để tự kiểm tra sau khi đã luyện từng điểm. Thứ tự trộn giữ nguyên mỗi lần vào, và mở tiếp ở câu chưa làm.</p>`}${txLine}</section>`;
 }
+// '第十八课' → 18
+const lsnNo = s => { const d = '零一二三四五六七八九', n = s.replace(/[第课]/g, ''), [a, b] = n.includes('十') ? n.split('十') : ['零', n]; return (a ? d.indexOf(a) : 1) * 10 + (b ? d.indexOf(b) : 0); };
 // listening set: all 听写 (cloze dictation) of the lesson in one highlighted box, one button per 课文 (its versions)
 function dictBox(id, k, all){
   if (!isLsn(id)) return '';
