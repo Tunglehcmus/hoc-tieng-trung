@@ -236,6 +236,14 @@ details.gp>summary{position:relative;padding-right:34px !important} details.gp>s
 .lrow .ln{font-weight:800;color:var(--accent-2)} .lrow .lt{font-weight:700;font-size:14px;line-height:1.35}
 .lrow .lc{display:flex;flex-wrap:wrap;gap:6px} .lrow .lc .btn{padding:3px 11px;font-size:14px;white-space:nowrap} .lrow .lc .btn small{color:var(--muted);font-weight:700;margin-left:5px}
 .lrow .lc .btn.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .lrow .lc .btn.done small{color:inherit}
+.xrows{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:4px 22px}
+.xrow{display:grid;grid-template-columns:158px minmax(0,1fr);gap:18px;align-items:center;padding:16px 0;border-top:1px solid var(--line)} .xrow:first-child{border-top:0}
+.xrow .lt b{display:block;font-family:var(--zh);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:.5px;color:var(--ink)} .xrow .lt small{font-size:14px;font-weight:600;color:var(--muted)}
+.xrow .lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.xrow .xb{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 8px 8px;text-align:center;font-family:var(--ui);font-size:18px;font-weight:800;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s} .xrow .xb:hover{border-color:var(--cc);background:var(--tt,var(--paper))}
+.xrow .xb small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)} .xrow .xb.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .xrow .xb.done small{color:inherit}
+.xrow .gk{position:absolute;top:-8px;right:-6px;padding:2px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:1.3}
+@media (max-width:600px){.xrows{padding:2px 14px} .xrow{grid-template-columns:minmax(0,1fr);gap:9px;padding:13px 0} .xrow .lt{display:flex;align-items:baseline;gap:9px} .xrow .lt b{font-size:19px} .xrow .lc{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px} .xrow .xb{font-size:16px}}
 @media (max-width:760px){.lrows{columns:1}} @media (max-width:600px){.lrow .lc .btn{padding:6px 11px}}
 .dictbox{margin:18px 0 6px;padding:14px 16px 16px;border:2px solid var(--cc);border-radius:22px;background:linear-gradient(135deg,var(--tt),transparent 75%);box-shadow:0 6px 22px -12px var(--cc)}
 .dictbox .dh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-bottom:12px} .dictbox .dh b{font-size:19px} .dictbox .dh b .zh{font-family:var(--zh);font-size:22px;color:var(--cc)}
@@ -1093,7 +1101,12 @@ function showReadLesson(k, id = 'read'){
   S = null;
   const x = setInfo(id), all = ITEMS.filter(o => o.set === id && o.exam === k);
   const pids = [...new Set(all.map(o => o.pid))];
-  const groups = pids.map(pid => {
+  // HSK6 papers: one line per question type (grp), one button per number range (anh chọn Mẫu 1, 2026-12-24)
+  const byType = () => `<div class="xrows">${[...new Set(all.map(o => o.grp))].map(g => { const [zh, vi] = g.split(' · ');
+    return `<div class="xrow"><div class="lt"><b>${esc(zh)}</b><small>${esc(vi || '')}</small></div><div class="lc">${[...new Set(all.filter(o => o.grp === g).map(o => o.pid))].map(pid => {
+      const l = all.filter(o => o.pid === pid), n = l.map(o => o.num), s = stats(l);
+      return `<button class="xb ${s.done === s.total ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${l[0].kind}">${Math.min(...n)}–${Math.max(...n)}<small>${s.done === s.total ? '✓ ' : ''}${s.done}/${s.total} câu</small>${GK_PSG.has(id + ':' + pid) ? '<span class="gk" title="Bài ôn giữa kỳ">GK</span>' : ''}</button>`; }).join('')}</div></div>`; }).join('')}</div>`;
+  const groups = id === 'xl6' ? byType() : pids.map(pid => {
     const p = x.passages[pid], qs = all.filter(o => o.pid === pid);
     const kinds = [...new Set(qs.map(o => o.kind))];
     return `<div class="rpsg">${GK_PSG.has(id + ':' + pid) ? '<span class="gkmark" title="Bài ôn giữa kỳ">GK</span>' : ''}<div class="t"><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span></div><div class="cl">${kinds.map(kd => {
@@ -1101,7 +1114,7 @@ function showReadLesson(k, id = 'read'){
       return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${kd}"><span>${KIND_ICON[kd] || ''} ${l[0].grp || KIND_LB[kd] || kd}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div></div>`;
   }).join('');
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">${examName(id, k)}</span>${x.zh}</span><button class="btn" id="back">← Chọn bài</button></div>
-    <p class="hint" style="margin-top:0">Mỗi bài đọc chia thành các cụm theo dạng câu hỏi. Bấm một cụm để làm; bài đọc luôn hiện phía trên câu hỏi.</p>
+    <p class="hint" style="margin-top:0">${id === 'xl6' ? 'Bấm một cụm câu để làm; bài đọc luôn hiện phía trên câu hỏi.' : 'Mỗi bài đọc chia thành các cụm theo dạng câu hỏi. Bấm một cụm để làm; bài đọc luôn hiện phía trên câu hỏi.'}</p>
     <div style="${catVars(setVar(id))}">${groups}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="alll">Làm cả bài (${all.length} câu)</button></div>`;
   $('#back').onclick = () => showExams(id);
