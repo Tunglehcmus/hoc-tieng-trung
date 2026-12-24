@@ -513,7 +513,7 @@ kbd{font:11px var(--ui);border:1px solid var(--line);border-bottom-width:2px;bor
 .hit .hopt.ok{color:var(--ok)}.hit .hopt.ok b{color:var(--ok)}
 .stem.vi{font-family:var(--ui);font-size:21px;line-height:1.75;letter-spacing:0;word-break:normal}
 u.req{color:var(--req);text-decoration:underline 2px;text-underline-offset:4px;font-weight:700}
-.answer-line u.req{text-decoration-thickness:2px}
+.answer-line u.req{text-decoration-thickness:2px} u.req.rb{margin-right:.5em} u.req.rb span{letter-spacing:-.5em}
 b.emph{font-weight:800}
 .reqbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;font-size:14px;color:var(--muted)}
 .reqbar .hintw{display:flex;flex-wrap:wrap;gap:6px}
@@ -2765,7 +2765,10 @@ function answerChoice(o, k){
 /* --- Vietnamese -> Chinese translation (set "dich", 桥梁1) --- */
 // o.vi / o.zh: [[text, kind]] with kind 'r' = required key word (red + underlined), 'b' = emphasised, '' = plain
 // o.req: the Chinese key words the learner must use (punctuation stripped)
-function segHtml(segs, cls){ return (segs || []).map(([t, k]) => k === 'r' ? `<u class="req">${esc(t)}</u>` : k === 'b' ? `<b class="emph">${esc(t)}</b>` : esc(t)).join(''); }
+// red underlined piece: spaces and punctuation at its two ends stay outside the line; a closing full-width bracket keeps only its half with ink
+const reqHtml = t => { const [, a, m, z] = t.match(/^([\s，。、；：？！,.;:?!]*)([^]*?)([\s，。、；：？！,.;:?!]*)$/); if (!m) return esc(t);
+  return esc(a) + (m.endsWith('）') ? `<u class="req rb">${esc(m.slice(0, -1))}<span>）</span></u>` : `<u class="req">${esc(m)}</u>`) + esc(z); };
+function segHtml(segs, cls){ return (segs || []).map(([t, k]) => k === 'r' ? reqHtml(t) : k === 'b' ? `<b class="emph">${esc(t)}</b>` : esc(t)).join(''); }
 // swd: line above the question = the previous sentence, or the grammar point / paragraph title; then the speaker
 const swCtx = o => o.ctx ? `<div class="hint" style="margin:0 0 10px">${o.part === 'g' ? 'Điểm ngữ pháp' : o.part === 'c' ? 'Phần' : o.cth ? 'Đoạn' : 'Câu trước'}: ${esc(o.ctx)}</div>` : '';
 const swWho = o => o.who ? `<b>${esc(o.who)}${o.dir === 'zv' ? '：' : ': '}</b>` : '';
