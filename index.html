@@ -416,15 +416,12 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .xp .lb{margin-top:10px}.xp .lb:first-child{margin-top:0}
 .xp .zh,.xp b.zh{font-family:var(--zh);font-size:18px;font-weight:600}
 .stem .py{font:700 15px var(--ui);color:var(--muted);margin-left:6px}
-.rpsg{border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:12px 14px;margin-bottom:12px;position:relative}
-.gkmark{position:absolute;top:10px;right:12px;font-size:12px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:999px;background:var(--bad);color:#fff}
-.rpsg .t{display:flex;gap:8px;align-items:baseline;margin-bottom:8px}
-.rpsg .t .tg{font:800 11px var(--ui);color:var(--cc,var(--muted));text-transform:uppercase;letter-spacing:.06em}
-.rpsg .t .zh{font-family:var(--zh);font-size:19px;font-weight:700}
-.rpsg .cl{display:flex;flex-wrap:wrap;gap:8px}
-.rpsg .cl .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:150px}
-.rpsg .cl .btn small{font-weight:600;color:var(--muted)}
-.rpsg .cl .btn.done{border-color:var(--ok)}
+/* reading lesson page: one line per passage, one equal button per question type (anh chọn Mẫu 1, 2026-12-24); same look as .xrows */
+.rrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)} .rrow:first-child{border-top:0}
+.rrow .tg{font-family:var(--zh);font-size:15px;font-weight:600;color:var(--cc,var(--muted));white-space:nowrap} .rrow .nm{font-family:var(--zh);font-size:20px;font-weight:700;line-height:1.4}
+.rrow .rc{display:flex;gap:10px} .rrow .xb{width:128px;font-size:14.5px;font-weight:700}
+.rrow .gk{display:inline-block;margin-left:9px;padding:2px 7px;border-radius:999px;background:var(--bad);color:#fff;font:800 11px/1.3 var(--ui);vertical-align:3px}
+@media (max-width:760px){.rrow{grid-template-columns:auto minmax(0,1fr);gap:9px 10px;align-items:baseline} .rrow .nm{font-size:19px} .rrow .rc{grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px} .rrow .xb{width:auto}}
 .psg{margin:4px 0 14px;border:1px solid var(--line);border-radius:16px;background:var(--tt,var(--bg))}
 .psg summary{cursor:pointer;padding:10px 14px;font-weight:800;list-style:none;display:flex;gap:8px;align-items:center}
 .psg summary::-webkit-details-marker{display:none}
@@ -1184,13 +1181,13 @@ function showReadLesson(k, id = 'read'){
   const groups = id === 'xl6' ? byType() : pids.map(pid => {
     const p = x.passages[pid], qs = all.filter(o => o.pid === pid);
     const kinds = [...new Set(qs.map(o => o.kind))];
-    return `<div class="rpsg">${GK_PSG.has(id + ':' + pid) ? '<span class="gkmark" title="Bài ôn giữa kỳ">GK</span>' : ''}<div class="t"><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span></div><div class="cl">${kinds.map(kd => {
-      const l = qs.filter(o => o.kind === kd), s = stats(l);
-      return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${kd}"><span>${KIND_ICON[kd] || ''} ${l[0].grp || KIND_LB[kd] || kd}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div></div>`;
+    return `<div class="rrow"><span class="tg">${psgTag(p)}</span><span class="nm">${esc(p.title)}${GK_PSG.has(id + ':' + pid) ? '<span class="gk" title="Bài ôn giữa kỳ">GK</span>' : ''}</span><div class="rc">${kinds.map(kd => {
+      const l = qs.filter(o => o.kind === kd), s = stats(l), all1 = s.done === s.total;
+      return `<button class="xb ${all1 ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${kd}"${s.done ? ` title="Đã làm ${s.done}, đúng ${s.ok}"` : ''}>${l[0].grp || (KIND_LB[kd] || kd).replace(/ \(.*/, '')}<small>${all1 ? '✓ ' : ''}${s.done}/${s.total} câu</small></button>`; }).join('')}</div></div>`;
   }).join('');
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">${examName(id, k)}</span>${x.zh}</span><button class="btn" id="back">← Chọn bài</button></div>
-    <p class="hint" style="margin-top:0">${id === 'xl6' ? 'Bấm một cụm câu để làm; bài đọc luôn hiện phía trên câu hỏi.' : 'Mỗi bài đọc chia thành các cụm theo dạng câu hỏi. Bấm một cụm để làm; bài đọc luôn hiện phía trên câu hỏi.'}</p>
-    <div style="${catVars(setVar(id))}">${groups}</div>
+    <p class="hint" style="margin-top:0">${id === 'xl6' ? 'Bấm một cụm câu để làm; bài đọc luôn hiện phía trên câu hỏi.' : 'Bấm một dạng câu để làm; bài đọc luôn hiện phía trên câu hỏi.'}</p>
+    <div style="${catVars(setVar(id))}"${id === 'xl6' ? '' : ' class="xrows"'}>${groups}</div>
     <div class="row" style="margin-top:12px"><button class="btn primary" id="alll">Làm cả bài (${all.length} câu)</button></div>`;
   $('#back').onclick = () => showExams(id);
   $('#alll').onclick = () => startSession({set: id, exam: k});
