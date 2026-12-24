@@ -202,14 +202,15 @@ h2.h-book .bk small{font-size:13.5px;font-weight:600;color:var(--muted);margin-l
 .gph{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:22px 2px 10px} .gph b{font-family:var(--zh);font-size:22px} .gph span{flex:1;color:var(--muted);font-weight:700;font-size:14.5px;white-space:nowrap}
 .glk{border:0;background:none;color:var(--accent);font:800 14.5px var(--ui);cursor:pointer;padding:6px 4px;text-align:left} .glk:hover{text-decoration:underline} .glk .zh{font-size:16px}
 .gcrd{background:var(--paper);border:1.5px solid var(--line);border-left-width:1.5px;border-radius:18px;margin:0}
-.gp2{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.gpt{display:none} .gp2{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
 .gpl{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 72px);max-height:calc(100vh - 90px);overflow-y:auto;padding:8px} .gpl button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;width:100%;padding:8px 10px 8px 6px;border:0;border-left:4px solid transparent;border-radius:8px;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .gpl .w{font-family:var(--zh);font-size:18px;font-weight:700;line-height:1.4} .gpl .no{font-family:var(--zh);font-size:14.5px;font-weight:700;color:var(--muted)} .gpl small{grid-column:2;font-size:13px;font-weight:600;line-height:1.4;color:var(--muted)} .gpl button[aria-selected="true"]{background:var(--accent-soft);border-left-color:var(--accent)}
 .gpl.nn button{grid-template-columns:minmax(0,1fr);padding-left:10px} .gpl.nn .no{display:none} .gpl.nn small{grid-column:1}
 .gpn{padding:18px 24px;line-height:1.7;scroll-margin-top:76px} .gpn .hd{padding-bottom:12px;border-bottom:1px solid var(--line)} .gpn .hd .w{font-family:var(--zh);font-size:28px;font-weight:700;line-height:1.35;margin-right:10px} .gpn .hd .py{color:var(--muted);font-weight:600;font-size:15px} .gpn .hd .m{display:block;font-size:17px;font-weight:600}
 .gpn .pf{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:10px;border-top:1px solid var(--line)} .gpn .pf .glk:last-child{margin-left:auto;text-align:right}
 .gnote.q1px{border-left:1.5px solid var(--line);margin-top:18px} .gnote.q1px h3{color:var(--ink)}
-@media (max-width:760px){.ntabs{grid-template-columns:repeat(4,1fr);padding:4px} .ntab{font-size:15.5px;padding:8px 0} .gp2{grid-template-columns:minmax(0,1fr);gap:12px} .gpl{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr} .gpl button{grid-template-columns:26px minmax(0,1fr);padding:7px 4px} .gpl .w{font-size:16px} .gpl .no{font-size:13px} .gpl small{display:none} .gph{gap:4px 8px} .gph b{font-size:20px} .gph span,.gph .glk{font-size:13.5px} .gpn{padding:14px} .gpn .hd .w{font-size:24px}}
+@media (max-width:760px){.ntabs{grid-template-columns:repeat(4,1fr);padding:4px} .ntab{font-size:15.5px;padding:8px 0} .gp2{grid-template-columns:minmax(0,1fr);gap:12px} .gp2{gap:10px} .gp2:not(.one) .gpt{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;background:var(--paper);border:1px solid var(--line);border-radius:12px} .gpt button{border:0;background:none;padding:11px 0;color:var(--ink);font:700 15px var(--ui)} .gpt small{font-size:inherit;color:var(--muted)} .gpt button:disabled{opacity:.25}
+.gpl{position:static;max-height:none} .gp2:not(.op) .gpl{display:none} .gph{gap:4px 8px} .gph b{font-size:20px} .gph span,.gph .glk{font-size:13.5px} .gpn{padding:14px} .gpn .hd .w{font-size:24px}}
 .gnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .gchip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 11px;font-size:14px;font-family:var(--zh);cursor:pointer}
 .gchip b{font-family:var(--body, inherit);font-size:11px;color:var(--cc);margin-right:2px} .gchip:hover{border-color:var(--cc)} .gchip.all{font-family:inherit;font-weight:700;color:var(--muted)}
@@ -1093,7 +1094,8 @@ function gramCards(id, k){
 // ix: only these points (one point → no list on the left)
 function gramCols(id, k, ix){
   const g0 = gramCards(id, k), G = ix ? ix.map(i => g0.G[i]) : g0.G, top = ix ? '' : g0.top;
-  return {n: G.length, top: top ? `<section class="gnote gcrd q1g" style="${catVars(setVar(id))};margin-top:14px">${top}</section>` : '', cols: `<div class="gp2${G.length === 1 ? ' one' : ''}" style="${catVars(setVar(id))}"><div class="gcrd gpl${k >= 99 ? ' nn' : ''}" role="tablist" aria-label="Điểm ngữ pháp">${G.map((g, i) => `<button role="tab" data-gp="${i}"><span class="no">${g.no}</span><span class="w">${g.w}</span><small>${g.m}</small></button>`).join('')}</div>
+  return {n: G.length, top: top ? `<section class="gnote gcrd q1g" style="${catVars(setVar(id))};margin-top:14px">${top}</section>` : '', cols: `<div class="gp2${G.length === 1 ? ' one' : ''}" style="${catVars(setVar(id))}"><div class="gpt"><button data-st="-1" aria-label="Điểm trước">←</button><button class="gpo" aria-expanded="false"></button><button data-st="1" aria-label="Điểm sau">→</button></div>
+    <div class="gcrd gpl${k >= 99 ? ' nn' : ''}" role="tablist" aria-label="Điểm ngữ pháp">${G.map((g, i) => `<button role="tab" data-gp="${i}"><span class="no">${g.no}</span><span class="w">${g.w}</span><small>${g.m}</small></button>`).join('')}</div>
     <section class="gnote gcrd q1g gpn" id="gpn" role="tabpanel"></section></div>
     <p class="hint" style="margin:10px 2px 0"><span class="add">bổ sung</span> = ý soạn thêm, không có trong file gốc.</p>`};
 }
@@ -1105,10 +1107,13 @@ function gramTwo(id, k){
 }
 function bindGramTwo(id, k, ix){
   const g0 = gramCards(id, k).G, G = ix ? ix.map(i => g0[i]) : g0, P = $('#gpn'); if (!P || !G.length) return;
+  const B = P.parentNode.querySelector('.gpt'), O = B.querySelector('.gpo'); O.onclick = () => O.setAttribute('aria-expanded', B.parentNode.classList.toggle('op'));
   const show = (i, move) => { const g = G[i]; if (!ix) GP_AT[k] = i;
     P.innerHTML = `<div class="hd"><span class="w">${g.w}</span><span class="py">${[g.py, g.pos].filter(Boolean).join(' · ')}</span><span class="m">${g.m}</span></div>${g.body}
       ${G.length < 2 ? '' : `<div class="pf">${i ? `<button class="glk" data-gp="${i - 1}">← <span class="zh">${G[i - 1].w}</span></button>` : ''}${i < G.length - 1 ? `<button class="glk" data-gp="${i + 1}"><span class="zh">${G[i + 1].w}</span> →</button>` : ''}</div>`}`;
     app.querySelectorAll('.gpl [data-gp]').forEach((b, j) => b.setAttribute('aria-selected', j === i));
+    B.parentNode.classList.remove('op'); O.setAttribute('aria-expanded', 'false'); O.innerHTML = `Điểm ${i + 1}<small>/${G.length}</small> ▾`;   // phone bar (.gpt)
+    B.querySelectorAll('[data-st]').forEach(b => { const j = i + +b.dataset.st; b.disabled = !G[j]; b.onclick = () => show(j, true); });
     P.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => show(+b.dataset.gp, true));
     if (move) { const y = P.getBoundingClientRect().top; if (y < 60 || y > innerHeight * .45) P.scrollIntoView({block: 'start'}); } };
   app.querySelectorAll('.gpl [data-gp]').forEach(b => b.onclick = () => show(+b.dataset.gp, true));
