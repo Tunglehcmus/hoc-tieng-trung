@@ -1099,6 +1099,7 @@ function dictBox(id, k, all){
 }
 let XCSP = '';   // fz · 选词填空: scope chosen in the dropdown ('' = all 3 units)
 let XCTAB = 'xc';   // tab: 'mc' = Trắc nghiệm (câu chọn A–E của 3 đơn nguyên), 'xc' = Điền chỗ trống
+let XCHOME = false;   // 选词填空 opened from the exam box on the home page: its back button goes home, not to the book
 function showFzXc(){ startSession(XCTAB === 'mc' ? Object.assign({set: 'fz', kind: 'choice', xc: true}, XCSP ? {exam: +XCSP} : {}) : Object.assign({set: 'fz', exam: 6, xc: true}, XCSP ? {sp: XCSP} : {})); }
 // anh 2026-12-14: passages marked "GK" (ôn giữa kỳ) in the top-right corner of their card
 const GK_PSG = new Set(['read:31-2', 'read:33-4', 'xl6:1-93-96']);
@@ -1411,6 +1412,7 @@ function nowExam(id){   // lesson being studied: the one answered last; once it 
   return [...nums.slice(i), ...nums.slice(0, i)].find(k => ITEMS.some(o => o.set === id && o.exam === k && !st.res[o.key])) || null;
 }
 function showExams(id = 'hsk'){
+  XCHOME = false;
   id = (setInfo(id) || {}).in || id;   // swd has no page of its own: it lives in the lessons of sw3
   if (!need([id], () => showExams(id))) return;
   leaveQ();
@@ -1764,7 +1766,7 @@ function render(){
       <span class="title" style="${S.opt.review || S.opt.search != null ? '' : catVars(S.opt.set ? setVar(S.opt.set) : S.opt.cat)}"><span class="ico" aria-hidden="true"${S.opt.search == null && !S.opt.review && S.opt.set ? icoVars(S.opt.set) : ''}>${S.opt.search != null ? '搜' : S.opt.review ? '重' : S.opt.set ? SET_ICON[S.opt.set] : CAT_ICON[S.opt.cat]}</span><span class="zh">${cat.zh}</span>${cat.vi}${st.lesson!=='all' && !S.opt.set && !S.opt.review ?` · ${lessonName(st.lesson)}`:''}</span>
       ${XC || S.opt.srs || S.opt.kwret ? '' : `<label class="tog"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> Trộn câu</label>
       <label class="tog"><input type="checkbox" id="onlynew" ${S.onlyNew?'checked':''}> Bỏ câu đã đúng</label>`}
-      <button class="btn${S.opt.kwret ? ' primary' : ''}" id="back">${S.opt.kwret ? '← Về bài khóa' : XC ? '← 发展汉语' : S.opt.search != null ? '← Kết quả tìm' : S.opt.srs ? '← Trang chủ' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
+      <button class="btn${S.opt.kwret ? ' primary' : ''}" id="back">${S.opt.kwret ? '← Về bài khóa' : XC ? (XCHOME ? '← Trang chủ' : '← 发展汉语') : S.opt.search != null ? '← Kết quả tìm' : S.opt.srs ? '← Trang chủ' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
     </div>
     ${XC ? (() => { const done = S.base.filter(x => st.res[x.key]).length, ok = S.base.filter(x => st.res[x.key] && st.res[x.key].ok).length;
       return `<div class="xcbar"><div class="row"><span class="lb">Phạm vi bài</span><select id="xcsp">${[['', 'Tất cả 3 đơn nguyên'], ...[3, 4, 5].map(u => [String(u), examName('fz', u) + ' · ' + Object.values(setInfo('fz').passages || {}).filter(p => p.lesson === u).map(p => p.title).join(' · ')])].map(([v, t]) => `<option value="${v}" ${v === XCSP ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
@@ -1789,7 +1791,7 @@ function render(){
   if (SW_V) svMount(o, svY);
   $('#back').onclick = S.opt.kwret ? () => backToKewen(S.opt.kwret) : S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.srs ? showHome : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : S.opt.set === 'q1p' ? () => showGram(S.opt.exam, 'q1g') : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   if (XC) {
-    $('#back').onclick = () => showExams('fz');
+    $('#back').onclick = XCHOME ? showHome : () => showExams('fz');
     app.querySelectorAll('[data-xctab]').forEach(b => b.onclick = () => { if (XCTAB === b.dataset.xctab) return; XCTAB = b.dataset.xctab; showFzXc(); });
     $('#xcsp').onchange = e => { XCSP = e.target.value; const sh = S.shuffle; showFzXc(); if (sh) { S.shuffle = true; applyFilters(); } };
     $('#xcord').onclick = () => { if (S.shuffle) { S.shuffle = false; applyFilters(); } };
@@ -1927,7 +1929,7 @@ function examBox(now = Date.now()){
 }
 function bindExam(){
   app.querySelectorAll('.xcd [data-ex]').forEach(b => b.onclick = () => { const [k, j, m] = b.dataset.ex.split('.'), e = EXAMS[k].l[j].go[m];
-    if (e.exam) return showReadLesson(e.exam, e.set);   // straight into one lesson of a 阅读 set
+    if (e.exam) { XCHOME = true; return showReadLesson(e.exam, e.set); }   // straight into one lesson of a 阅读 set
     if (e.set) return showExams(e.set);
     try { localStorage.setItem('yx-htab', e.tab); e.folder ? localStorage.setItem('yx-hfolder', e.folder) : localStorage.removeItem('yx-hfolder'); } catch (x) {}
     showHome(); $('#htabs').scrollIntoView({block: 'start'}); });
