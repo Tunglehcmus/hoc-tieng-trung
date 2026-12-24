@@ -438,6 +438,12 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .psg .body.vi p{text-indent:0}
 .psg .body.vi .vtitle{font-weight:800;text-align:center}
 .psgvi-bar{padding:0 16px 10px}
+.psg.any .body{max-height:62vh} .psg.pv #psgall{margin-left:auto} .psg.pv #psgall+.mx{margin-left:4px;white-space:nowrap} .psg.pv:not([open]) #psgall{display:none} .psg.pv:not([open]) .mx{margin-left:auto}
+.pvb{display:inline-block;text-indent:0;margin-left:8px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:none;color:var(--ok);font:700 12.5px/1.75 var(--ui);vertical-align:2px;cursor:pointer;user-select:none;-webkit-user-select:none} .pvb:hover,.pvb[aria-expanded=true]{border-color:var(--ok)} .pvb:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
+.pvw{margin:-2px 0 8px} .pvw .pvb{margin-left:0}
+.psg .body .pvi{margin:2px 0 12px;padding:2px 0 2px 12px;border-left:2px solid var(--ok);font-family:var(--ui);font-size:16px;line-height:1.7} .psg .body .pvi p{text-indent:0;margin:0 0 4px} .psg .body .pvi p.src{font-size:14px}
+.psg .body .pvt{text-indent:0;font:800 16px/1.6 var(--ui);color:var(--ok);margin:0 0 6px}
+@media (max-width:620px){.psg.pv summary{flex-wrap:wrap} .psg.pv summary .zh{flex:1 1 60%} .pvb{font-size:13px;line-height:2.2;padding:0 13px}}
 .psg table{border-collapse:collapse;margin:6px 0 10px;font-size:14px;line-height:1.5;font-family:var(--ui)}
 .psg td{border:1px solid var(--line);padding:3px 8px;text-align:center;white-space:nowrap}
 .psg tr:first-child td{font-weight:800}
@@ -2122,10 +2128,10 @@ function renderView(o, q){
 
 function passageOf(o){ return o.pid ? ((setInfo(o.set) || {}).passages || {})[o.pid] : null; }
 const PSG_SHUT = new Set();   // passages the learner folded away (this visit)
-function passageBody(text, sg, ul){   // ul: phrase underlined in the book (xl6)
+function passageBody(text, sg, ul, base = 0){   // ul: phrase underlined in the book (xl6)
   const rows = [], out = []; let note = false;   // fz: lines after 【注释】 = word notes
   const flushTable = () => { if (rows.length) { out.push(`<table>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`); rows.length = 0; } };
-  const tk = sg ? segOf(sg) : null, u0 = ul ? String(text).indexOf(ul) : -1, u1 = u0 < 0 ? -1 : u0 + ul.length; let off = 0;   // tk: token start/end of every char (tra từ)
+  const tk = sg ? segOf(sg) : null, u0 = ul ? String(text).indexOf(ul) : -1, u1 = u0 < 0 ? -1 : u0 + ul.length; let off = base;   // tk: token start/end of every char (tra từ)
   for (const ln of String(text).split('\n')) {
     const o0 = off; off += ln.length + 1;
     if (ln.startsWith('|')) { rows.push(ln.slice(1).split('|').map(c => c.trim())); continue; }
@@ -2237,7 +2243,7 @@ function glossFromSelection(){
   const sel = window.getSelection(); if (!sel || sel.isCollapsed || !sel.rangeCount) return;
   const r = sel.getRangeAt(0), psgEl = r.commonAncestorContainer.nodeType === 3 ? r.commonAncestorContainer.parentElement.closest('.psg') : r.commonAncestorContainer.closest?.('.psg');
   if (!psgEl || !glossSet(psgEl.dataset.set)) return;
-  const inVi = n => (n.nodeType === 3 ? n.parentElement : n).closest('.body.vi');
+  const inVi = n => (n.nodeType === 3 ? n.parentElement : n).closest('.body.vi, .pvi');
   if (inVi(r.startContainer) || inVi(r.endContainer)) return;
   const rect = r.getBoundingClientRect();
   let a = glossOffset(r.startContainer, r.startOffset), b = glossOffset(r.endContainer, r.endOffset);
@@ -2259,12 +2265,47 @@ document.addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape') glossHide(); });
 document.addEventListener('scroll', e => { if (e.target !== document && e.target.closest && !e.target.closest('#gpop') && !document.getElementById('gpop')?.hidden) glossHide(); }, true);   // passage box scrolled -> popup would float off its word
 const PSG_VI = new Set();   // passages whose translation is open (this visit)
+// anh 2026-12-24 (Mẫu 1, trial on set read only): a "Dịch" button at the end of each paragraph opens its translation right below it
+const PARA_VI = new Set(['read']), PSG_VU = new Map();   // PSG_VU: passage -> Set of open units (this visit); keyed by the passage object, pids repeat between sets
+const UNITS = new Map();
+function psgUnits(p){   // -> [{t, o, s, so, v}] (t: Chinese lines, o: their offset in p.text, s / so: source line, v: Vietnamese lines), or null when the two texts do not pair up
+  if (UNITS.has(p)) return UNITS.get(p);
+  const cut = t => { let o = 0; const r = []; for (const l of String(t || '').split('\n')) { if (l.trim()) r.push({l, o}); o += l.length + 1; } return r; };
+  const A = cut(p.text), B = cut(p.vi), SRC = /^（据|^（[^）]{1,12}）$/;
+  const mk = (a, v) => { const s = a.length > 1 && SRC.test(a[a.length - 1].l) ? a.pop() : null; return {t: a.map(x => x.l).join('\n'), o: a[0].o, s: s && s.l, so: s && s.o, v: v.map(x => x.l).filter(l => !l.startsWith('@img ')).join('\n')}; };
+  let U = null;
+  if (B.length && !A.some(x => x.l === '【注释】')) {
+    if (A.length === B.length) {
+      const g = []; let c = [], n = 0; const tb = i => i < A.length && A[i].l.startsWith('|');
+      A.forEach((x, i) => {
+        if (SRC.test(x.l) && !c.length && g.length) { g[g.length - 1].push(i); return; }
+        c.push(i); n += x.l.length;
+        if (tb(i) ? !tb(i + 1) : !tb(i + 1) && (/[。！？…][”’）]*$/.test(x.l) || n >= 60)) { g.push(c); c = []; n = 0; }   // a heading or an address line waits for the lines after it; a table is one unit
+      });
+      if (c.length) g.push(c);
+      U = g.map(c => mk(c.map(i => A[i]), c.map(i => B[i])));
+    } else {   // text printed in very short lines: pair the sentences
+      const by = L => { const g = []; let c = []; L.forEach(x => { c.push(x); if (/[。！？.!?][”’）)]*$/.test(x.l)) { g.push(c); c = []; } }); if (c.length) g.push(c); return g; };
+      const a = by(A), v = by(B); if (a.length === v.length) U = a.map((c, i) => mk(c, v[i]));
+    }
+  }
+  UNITS.set(p, U); return U;
+}
+function unitsHtml(p, gl, U){
+  const on = PSG_VU.get(p) || new Set();
+  return `<p class="pvt"${on.has(0) ? '' : ' hidden'}>${esc(p.viTitle || '')}</p>` + U.map((u, i) => {
+    const b = `<button class="pvb" type="button" data-pu="${i}" aria-expanded="${on.has(i)}">${on.has(i) ? 'Ẩn' : 'Dịch'}</button>`, h = passageBody(u.t, gl, '', u.o);
+    return `<div class="pu">${h.endsWith('</p>') ? h.slice(0, -4) + b + '</p>' : h + `<div class="pvw">${b}</div>`}${u.s ? passageBody(u.s, gl, '', u.so) : ''}<div class="pvi"${on.has(i) ? '' : ' hidden'}>${passageBody(u.v)}</div></div>`; }).join('');
+}
 const psgTag = p => p.tg || ('阅读' + (p.n || ''));   // xl6: parts without a passage carry their own tag (第一部分…)
 function passageHtml(o){
   const p = passageOf(o); if (!p) return '';
   if (!p.text) return o.lead ? `<div class="rlead">${esc(o.lead)}</div>` : '';   // part with no passage (HSK6 病句 / 选词填空)
   const showVi = PSG_VI.has(o.pid);
   const gl = glossSet(o.set) && p.sg ? p.sg : null;   // tra từ: bôi đen / chạm chữ
+  const U = PARA_VI.has(o.set) && p.vi ? psgUnits(p) : null, nOn = U ? (PSG_VU.get(p) || new Set()).size : 0;
+  if (U) return `<details class="psg pv${nOn ? ' any' : ''}" ${PSG_SHUT.has(o.pid) ? '' : 'open'} data-pid="${esc(o.pid)}" data-set="${esc(o.set)}"><summary><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span><button class="btn sm" id="psgall" type="button">${nOn === U.length ? 'Ẩn hết bản dịch' : 'Hiện hết bản dịch'}</button><span class="mx">▾ bài đọc</span></summary><div class="body">${unitsHtml(p, gl, U)}${gl ? '<p class="psghint">💡 Chạm vào một từ hoặc bôi đen cụm từ để xem pinyin và nghĩa.</p>' : ''}</div></details>
+    ${o.lead ? `<div class="rlead">${esc(o.lead)}</div>` : ''}`;
   return `<details class="psg" ${PSG_SHUT.has(o.pid) ? '' : 'open'} data-pid="${esc(o.pid)}" data-set="${esc(o.set)}"><summary><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span><span class="mx">▾ bài đọc</span></summary><div class="body">${passageBody(p.text, gl, p.ul)}${gl ? '<p class="psghint">💡 Chạm vào một từ hoặc bôi đen cụm từ để xem pinyin và nghĩa.</p>' : ''}</div>
     ${p.vi ? `<div class="psgvi-bar"><button class="btn sm" id="psgvi" type="button">${showVi ? 'Ẩn bản dịch' : '🇻🇳 Xem bản dịch tiếng Việt'}</button></div>
     ${showVi ? `<div class="body vi"><p class="vtitle">${esc(p.viTitle || '')}</p>${passageBody(p.vi)}</div>` : ''}` : ''}</details>
@@ -2275,6 +2316,18 @@ function addPassageEvents(o, q){
   const d = q.querySelector('.psg'); if (!d) return;
   if (S.opt && S.opt.xc) { d.open = XC_PSG.has(o.pid); d.addEventListener('toggle', () => d.open ? XC_PSG.add(o.pid) : XC_PSG.delete(o.pid)); }
   else d.addEventListener('toggle', () => d.open ? PSG_SHUT.delete(o.pid) : PSG_SHUT.add(o.pid));
+  const all = d.querySelector('#psgall');
+  if (all) {   // changed in place: the passage keeps its scroll position
+    const body = d.querySelector('.body'), bs = [...d.querySelectorAll('.pvb')], p = passageOf(o), on = PSG_VU.get(p) || new Set(); PSG_VU.set(p, on);
+    [all, ...bs].forEach(b => b.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); }));   // Enter here opens the translation, not the next question
+    const paint = () => { bs.forEach((b, i) => { const v = on.has(i); b.textContent = v ? 'Ẩn' : 'Dịch'; b.setAttribute('aria-expanded', v); b.closest('.pu').querySelector('.pvi').hidden = !v; });
+      d.querySelector('.pvt').hidden = !on.has(0); d.classList.toggle('any', on.size > 0); all.textContent = on.size === bs.length ? 'Ẩn hết bản dịch' : 'Hiện hết bản dịch'; };
+    const hold = (el, f) => { const y = el.getBoundingClientRect().top; f(); body.scrollTop += el.getBoundingClientRect().top - y; };   // el stays where it was on the screen
+    bs.forEach((b, i) => b.onclick = () => { hold(b, () => { on.has(i) ? on.delete(i) : on.add(i); paint(); });
+      if (on.has(i)) { const v = b.closest('.pu').querySelector('.pvi').getBoundingClientRect(), r = body.getBoundingClientRect(), t = b.getBoundingClientRect().top - r.top - 8; if (v.bottom > r.bottom) body.scrollTop += Math.max(0, Math.min(v.bottom - r.bottom + 8, t)); } });
+    all.onclick = e => { e.preventDefault(); e.stopPropagation(); const r = body.getBoundingClientRect(), top = [...body.querySelectorAll('.pu')].find(u => u.getBoundingClientRect().bottom > r.top + 4) || body;
+      const f = () => { if (on.size === bs.length) on.clear(); else bs.forEach((_, i) => on.add(i)); paint(); }; body.scrollTop > 4 ? hold(top, f) : f(); };
+  }
   const vb = q.querySelector('#psgvi');
   if (vb) vb.onclick = () => { PSG_VI.has(o.pid) ? PSG_VI.delete(o.pid) : PSG_VI.add(o.pid);
     const t = document.createElement('div'); t.innerHTML = passageHtml(o); d.replaceWith(t.querySelector('.psg')); addPassageEvents(o, q); };
