@@ -255,7 +255,7 @@ details.gp>summary{position:relative;padding-right:34px !important} details.gp>s
 .xrow .lt b{display:block;font-family:var(--zh);font-weight:700;font-size:21px;line-height:1.3;letter-spacing:.5px;color:var(--ink)} .xrow .lt small{font-size:14px;font-weight:600;color:var(--muted)}
 .xrow .lc{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
 .xb{position:relative;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);padding:9px 8px 8px;text-align:center;font-family:var(--ui);font-size:18px;font-weight:800;line-height:1.25;color:var(--ink);font-variant-numeric:tabular-nums;transition:border-color .12s,background .12s} .xb:hover{border-color:var(--cc);background:var(--tt,var(--paper))}
-.xb small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)} .xb.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .xb.done small{color:inherit}
+.xb small{display:block;margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted)} .xb.done{background:var(--ok-soft);border-color:var(--ok);color:var(--accent-2)} .xb.done small{color:inherit} .xb .ng{display:block}
 .xrow .gk{position:absolute;top:-8px;right:-6px;padding:2px 7px;border-radius:999px;background:var(--bad);color:#fff;font-size:11px;font-weight:800;line-height:1.3}
 @media (max-width:600px){.xrows{padding:2px 14px} .xrow{grid-template-columns:minmax(0,1fr);gap:9px;padding:13px 0} .xrow .lt{display:flex;align-items:baseline;gap:9px} .xrow .lt b{font-size:19px} .xrow .lc{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px} .xb{font-size:16px}}
 .lrows{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--r),auto);grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:4px 22px}   /* anh chọn Mẫu 3, 2026-12-24: one line per lesson, two columns; same look as .xrows */
@@ -1070,7 +1070,7 @@ function showGram(k, id = 'ngf'){
       parts.forEach(p => { const [l, t] = lb(p); let r = rows.find(r => r.l === l); if (!r) rows.push(r = {l, ps: []}); r.ps.push([p, t]); });
       return `<div class="lrows" style="${catVars(setVar(id))};--r:${Math.ceil(rows.length / 2)}">${rows.map((r, i) => { const [zh, ...nm] = r.l.split(' ');
         return `<div class="lrow${i % Math.ceil(rows.length / 2) ? '' : ' top'}"><b class="ln" title="${esc(zh)}">${lsnNo(zh)}</b><div class="lt">${esc(nm.join(' '))}</div><div class="lc">${r.ps.map(([p, t]) => { const s = stats(all.filter(o => o.part === p));
-          return `<button class="xb ${s.done === s.total ? 'done' : ''}" data-part="${p}">${esc(t)}<small>${s.done === s.total ? '✓ ' : ''}${s.done}/${s.total}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`; })() :
+          return `<button class="${xbCls(s)}" data-part="${p}"${xbTt(s)}>${esc(t)}<small>${xbTx(s)}</small></button>`; }).join('')}</div></div>`; }).join('')}</div>`; })() :
     `<div class="cl gparts" style="${catVars(setVar(id))}">${parts.filter(p => !(isLsn(id) && p === 'dict')).map(p => { const l = all.filter(o => o.part === p), s = stats(l);
       return `<button class="btn ${s.done === s.total ? 'done' : ''}" data-part="${p}"><span>${esc(((x.parts || {})[k] || {})[p] || p)}</span><small>${s.total} câu · đã làm ${s.done}${s.done ? ` · đúng ${s.ok}` : ''}</small></button>`; }).join('')}</div>`}
     <div class="row" style="margin-top:12px"><button class="btn primary" id="allg">Làm cả bài (${all.length} câu)</button></div>`}`;
@@ -1184,13 +1184,13 @@ function showReadLesson(k, id = 'read'){
   const byType = () => `<div class="xrows">${[...new Set(all.map(o => o.grp))].map(g => { const [zh, vi] = g.split(' · ');
     return `<div class="xrow"><div class="lt"><b>${esc(zh)}</b><small>${esc(vi || '')}</small></div><div class="lc">${[...new Set(all.filter(o => o.grp === g).map(o => o.pid))].map(pid => {
       const l = all.filter(o => o.pid === pid), n = l.map(o => o.num), s = stats(l);
-      return `<button class="xb ${s.done === s.total ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${l[0].kind}">${Math.min(...n)}–${Math.max(...n)}<small>${s.done === s.total ? '✓ ' : ''}${s.done}/${s.total} câu</small>${GK_PSG.has(id + ':' + pid) ? '<span class="gk" title="Bài ôn giữa kỳ">GK</span>' : ''}</button>`; }).join('')}</div></div>`; }).join('')}</div>`;
+      return `<button class="${xbCls(s)}" data-pid="${esc(pid)}" data-kind="${l[0].kind}"${xbTt(s)}>${Math.min(...n)}–${Math.max(...n)}<small>${xbTx(s, ' câu')}</small>${GK_PSG.has(id + ':' + pid) ? '<span class="gk" title="Bài ôn giữa kỳ">GK</span>' : ''}</button>`; }).join('')}</div></div>`; }).join('')}</div>`;
   const groups = id === 'xl6' ? byType() : pids.map(pid => {
     const p = x.passages[pid], qs = all.filter(o => o.pid === pid);
     const kinds = [...new Set(qs.map(o => o.kind))];
     return `<div class="rrow"><span class="tg">${psgTag(p)}</span><span class="nm">${esc(p.title)}${GK_PSG.has(id + ':' + pid) ? '<span class="gk" title="Bài ôn giữa kỳ">GK</span>' : ''}</span><div class="rc">${kinds.map(kd => {
-      const l = qs.filter(o => o.kind === kd), s = stats(l), all1 = s.done === s.total;
-      return `<button class="xb ${all1 ? 'done' : ''}" data-pid="${esc(pid)}" data-kind="${kd}"${s.done ? ` title="Đã làm ${s.done}, đúng ${s.ok}"` : ''}>${l[0].grp || (KIND_LB[kd] || kd).replace(/ \(.*/, '')}<small>${all1 ? '✓ ' : ''}${s.done}/${s.total} câu</small></button>`; }).join('')}</div></div>`;
+      const l = qs.filter(o => o.kind === kd), s = stats(l);
+      return `<button class="${xbCls(s)}" data-pid="${esc(pid)}" data-kind="${kd}"${xbTt(s)}>${l[0].grp || (KIND_LB[kd] || kd).replace(/ \(.*/, '')}<small>${xbTx(s, ' câu')}</small></button>`; }).join('')}</div></div>`;
   }).join('');
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">${examName(id, k)}</span>${x.zh}</span><button class="btn" id="back">← Chọn bài</button></div>
     <p class="hint" style="margin-top:0">${id === 'xl6' ? 'Bấm một cụm câu để làm; bài đọc luôn hiện phía trên câu hỏi.' : 'Bấm một dạng câu để làm; bài đọc luôn hiện phía trên câu hỏi.'}</p>
@@ -1250,6 +1250,10 @@ function stats(list){
 const swRows = k => ITEMS.filter(o => o.set === 'swd' && (!k || o.exam === k) && o.key.endsWith('-v')).map(o => { const z = {key: o.key.slice(0, -1) + 'z'}, a = st.res[o.key], b = st.res[z.key], g = r => !!r && r.ok != null;
   return b && (!a || (g(a) === g(b) ? tmOf(b) > tmOf(a) : g(b))) ? z : o; });
 const cardItems = (id, k) => { const l = ITEMS.filter(o => o.set === id && (!k || o.exam === k)); return id === 'sw3' ? l.concat(swRows(k)) : l; };
+// button of one question type: while unfinished "2/4 câu"; when finished the number RIGHT, green + ✓ only if every one is right (anh 2026-12-25)
+const xbCls = s => 'xb' + (s.total && s.ok === s.total ? ' done' : '');
+const xbTx = (s, u = '') => { const g = s.ok + s.bad; return s.done < s.total ? `${s.done}/${s.total}${u}` : !g ? `đã xem ${s.total}${u}` : `${s.ok === s.total ? '✓ ' : ''}đúng ${s.ok}/${g}${s.seen ? `<span class="ng">${s.seen} chưa chấm</span>` : ''}`; };
+const xbTt = s => s.done ? ` title="Đã làm ${s.done}/${s.total}: đúng ${s.ok}, sai ${s.bad}${s.seen ? `, chưa chấm ${s.seen}` : ''}"` : '';
 const okPct = s => s.ok + s.bad ? Math.round(s.ok / (s.ok + s.bad) * 100) : 0;   // % right among graded answers
 function topStats(){
   const s = stats(ITEMS.filter(o => o.set !== 'q1p'));   // q1p = copies of tab 练习 questions: not counted twice
