@@ -317,6 +317,7 @@ label.tog input{accent-color:var(--accent);width:16px;height:16px}
 .qmeta .flag{margin-left:auto;border:0;background:none;color:var(--muted);font-size:12px;font-weight:700}
 .qmeta .flag.on{color:var(--warn)}
 .lead{font-size:13px;color:var(--muted);font-weight:700;margin:0 0 4px}
+.lead.trl,.lead.trl .req{font-size:12px;font-weight:400}   /* translation sets: thin, small (anh 2026-12-24) */
 .stem{font-family:var(--zh);font-size:25px;line-height:1.95;letter-spacing:.03em;word-break:break-all}
 .stem.wrong{color:var(--bad)}
 .stem .blank{display:inline-block;min-width:3.2em;border-bottom:2.5px dashed var(--accent);text-align:center;color:var(--accent);font-weight:700;margin:0 3px}
@@ -2074,7 +2075,7 @@ function lockBox(){
 function renderView(o, q){
   let body;
   if (o.cat === 'trans') {
-    q.innerHTML = metaLine(o) + `${swCtx(o)}<div class="lead">${o.set === 'swd' ? swLead(o) : o.set === 'th3' ? transLead(o) : 'Dịch câu sau sang tiếng Trung:'}</div><div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${segHtml(o.vi)}</div>` + lockBox();
+    q.innerHTML = metaLine(o) + `${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : o.set === 'th3' ? transLead(o) : 'Dịch câu sau sang tiếng Trung:'}</div><div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${segHtml(o.vi)}</div>` + lockBox();
     bindFlag(o); q.querySelectorAll('[data-lock]').forEach(b => b.onclick = openLock); return;
   }
   if (o.cat === 'order') {
@@ -2779,7 +2780,7 @@ function renderSw(o, q){
   if (SW.key !== o.key) SW = {key: o.key, hint: 0, shown: false};
   const keep = o.set === 'dich', shown = !!r || SW.shown || keep && !!(r0 && r0.shown), h = SW.hint;   // keep: a look at the answer is saved as progress
   q.innerHTML = metaLine(o) + `
-    ${swCtx(o)}<div class="lead">${o.set === 'swd' ? swLead(o) : transLead(o)}</div>
+    ${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : transLead(o)}</div>
     <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${segHtml(o.vi)}</div>
     ${o.words ? `<div class="wbank" style="margin-top:10px">${o.words.map(w => `<span class="wchip">${esc(w)}</span>`).join('')}</div>` : ''}
     ${shown ? '' : `<div class="row" style="margin-top:14px"><button class="btn primary" id="reveal">Xem đáp án</button>
@@ -2806,7 +2807,7 @@ function renderTrans(o, q){
   const r = st.res[o.key]; const shown = r && r.shown;
   const hints = (r && r.hint) || 0;
   q.innerHTML = metaLine(o) + `
-    <div class="lead">${transLead(o)}</div>
+    <div class="lead trl">${transLead(o)}</div>
     <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${segHtml(o.vi)}</div>
     ${o.words ? `<div class="wbank" style="margin-top:10px">${o.words.map(w => `<span class="wchip">${esc(w)}</span>`).join('')}</div>` : ''}
     ${o.dir === 'zv' ? '' : o.req.length ? `<div class="reqbar"><span>Bắt buộc dùng <b>${o.req.length}</b> từ / cụm tiếng Trung</span>
