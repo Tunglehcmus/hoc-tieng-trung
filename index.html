@@ -191,7 +191,7 @@ h2.h-book .bk small{font-size:13.5px;font-weight:600;color:var(--muted);margin-l
 .gnote .ex{margin:2px 0 2px 4px} .gnote .ok{color:var(--ok);font-weight:800} .gnote .bad{color:var(--bad);font-weight:800}
 .q1g .gintro{margin:0 0 10px;color:var(--muted);font-size:14px}
 /* notes under a q1p question: same two columns as the lesson page */
-.gm2{margin:12px 0 0} .gm2>summary{padding:12px 18px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;font-weight:800;cursor:pointer} .gm2>summary:hover{border-color:var(--accent)} .gm2>summary small{margin-left:8px;color:var(--muted);font-weight:700;font-size:13.5px} .gm2[open]>summary{margin-bottom:12px}
+.gm2{margin:12px 0} .gp2.one{grid-template-columns:minmax(0,1fr)} .gp2.one .gpl{display:none} .gm2>summary{padding:12px 18px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px;font-weight:800;cursor:pointer} .gm2>summary:hover{border-color:var(--accent)} .gm2>summary small{margin-left:8px;color:var(--muted);font-weight:700;font-size:13.5px} .gm2[open]>summary{margin-bottom:12px}
 /* set dich: two ways to do it */
 .trbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;margin:10px 0 12px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px}
 .trbar button{padding:8px;border:2px solid transparent;border-radius:11px;background:none;color:var(--ink);font:800 15.5px var(--ui);line-height:1.4;cursor:pointer} .trbar small{display:block;font-weight:600;font-size:13px;color:var(--muted)} .trbar button:hover{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)} .trbar button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
@@ -1090,9 +1090,10 @@ function gramCards(id, k){
   return {G, top: d.innerHTML.trim()};
 }
 // the two columns alone: used by the lesson page and by "Xem lại ghi nhớ ngữ pháp" under a practice question
-function gramCols(id, k){
-  const {G, top} = gramCards(id, k);
-  return {n: G.length, top: top ? `<section class="gnote gcrd q1g" style="${catVars(setVar(id))};margin-top:14px">${top}</section>` : '', cols: `<div class="gp2" style="${catVars(setVar(id))}"><div class="gcrd gpl${k >= 99 ? ' nn' : ''}" role="tablist" aria-label="Điểm ngữ pháp">${G.map((g, i) => `<button role="tab" data-gp="${i}"><span class="no">${g.no}</span><span class="w">${g.w}</span><small>${g.m}</small></button>`).join('')}</div>
+// ix: only these points (one point → no list on the left)
+function gramCols(id, k, ix){
+  const g0 = gramCards(id, k), G = ix ? ix.map(i => g0.G[i]) : g0.G, top = ix ? '' : g0.top;
+  return {n: G.length, top: top ? `<section class="gnote gcrd q1g" style="${catVars(setVar(id))};margin-top:14px">${top}</section>` : '', cols: `<div class="gp2${G.length === 1 ? ' one' : ''}" style="${catVars(setVar(id))}"><div class="gcrd gpl${k >= 99 ? ' nn' : ''}" role="tablist" aria-label="Điểm ngữ pháp">${G.map((g, i) => `<button role="tab" data-gp="${i}"><span class="no">${g.no}</span><span class="w">${g.w}</span><small>${g.m}</small></button>`).join('')}</div>
     <section class="gnote gcrd q1g gpn" id="gpn" role="tabpanel"></section></div>
     <p class="hint" style="margin:10px 2px 0"><span class="add">bổ sung</span> = ý soạn thêm, không có trong file gốc.</p>`};
 }
@@ -1102,17 +1103,27 @@ function gramTwo(id, k){
     <div class="gph"><b>${esc(lessonNm(id, k))}</b><span>${c.n} điểm ngữ pháp</span><button class="glk" id="toex" hidden>Bài tập${n ? ` (${n} câu)` : ''} ↓</button></div>
     ${c.cols}`;
 }
-function bindGramTwo(id, k, at){   // at: point to open first (default: the one opened last)
-  const {G} = gramCards(id, k), P = $('#gpn'); if (!P || !G.length) return;
-  const show = (i, move) => { const g = G[GP_AT[k] = i];
+function bindGramTwo(id, k, ix){
+  const g0 = gramCards(id, k).G, G = ix ? ix.map(i => g0[i]) : g0, P = $('#gpn'); if (!P || !G.length) return;
+  const show = (i, move) => { const g = G[i]; if (!ix) GP_AT[k] = i;
     P.innerHTML = `<div class="hd"><span class="w">${g.w}</span><span class="py">${[g.py, g.pos].filter(Boolean).join(' · ')}</span><span class="m">${g.m}</span></div>${g.body}
-      <div class="pf">${i ? `<button class="glk" data-gp="${i - 1}">← <span class="zh">${G[i - 1].w}</span></button>` : ''}${i < G.length - 1 ? `<button class="glk" data-gp="${i + 1}"><span class="zh">${G[i + 1].w}</span> →</button>` : ''}</div>`;
+      ${G.length < 2 ? '' : `<div class="pf">${i ? `<button class="glk" data-gp="${i - 1}">← <span class="zh">${G[i - 1].w}</span></button>` : ''}${i < G.length - 1 ? `<button class="glk" data-gp="${i + 1}"><span class="zh">${G[i + 1].w}</span> →</button>` : ''}</div>`}`;
     app.querySelectorAll('.gpl [data-gp]').forEach((b, j) => b.setAttribute('aria-selected', j === i));
     P.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => show(+b.dataset.gp, true));
     if (move) { const y = P.getBoundingClientRect().top; if (y < 60 || y > innerHeight * .45) P.scrollIntoView({block: 'start'}); } };
   app.querySelectorAll('.gpl [data-gp]').forEach(b => b.onclick = () => show(+b.dataset.gp, true));
-  show(at >= 0 ? at : Math.min(GP_AT[k] || 0, G.length - 1));
+  show(ix ? 0 : Math.min(GP_AT[k] || 0, G.length - 1));
   const j = $('#q1px'); if (j) { $('#toex').hidden = false; $('#toex').onclick = () => j.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+}
+// q1p question → indexes of the grammar points it practises (anh 2026-12-24: "Xem lại" shows only these). Lessons 1–12: from its part;
+// topics 99 / 100 hold many points in one part: read from the answer (also split: 跳起舞来), else from the wrong sentence, else from the options
+function gpOf(o){
+  const G = gramCards('q1g', o.exam).G, all = G.map((g, i) => i);
+  if (o.exam < 99){ const no = String(((setInfo('q1p').parts || {})[o.exam] || {})[o.part] || '').split(' · ')[0], i = G.findIndex(g => g.no === no); return i < 0 ? all : [i]; }
+  const W = G.map(g => g.w.replace(/<[^>]+>/g, '')), ans = [].concat(o.cat === 'choice' ? (o.options || {})[o.answer] || '' : o.cat === 'pos' ? o.word || '' : o.cat === 'fill' ? o.answers || '' : o.corrections || '').join('\n');
+  const has = (tx, split) => all.filter(i => split ? W[i].length === 2 && new RegExp(W[i][0] + '[^，。起出过上下\\n]{1,6}' + W[i][1]).test(tx) : tx.includes(W[i]));
+  for (const l of [has(ans), o.exam === 99 ? has(ans, true) : [], has(o.stem || ''), has(Object.values(o.options || {}).join('\n'))]) if (l.length) return l;
+  return all;
 }
 // q1g lesson tab: its practice questions (set q1p = copies from tab 练习), one button per grammar point
 const PRACTICE_OF = {q1g: 'q1p'};
@@ -1829,7 +1840,7 @@ function render(){
       return `<div class="row" style="margin:0 0 10px"><span class="seg"><button class="btn ${S.bjOnly ? '' : 'primary'}" id="mixall">🔀 Tất cả (${S.base.length} câu)</button><button class="btn ${S.bjOnly ? 'primary' : ''}" id="mixbj">✍️ Sửa câu sai · 病句 (${bj.length} câu${sb.done ? ` · đã làm ${sb.done}` : ''})</button></span></div>`; })() : ''}
     ${swBar()}
     ${S.opt.set === 'dapei' && !S.shuffle ? '<div class="tipnote">ĐỀ XUẤT CHỌN TÍNH NĂNG TRỘN CÂU ĐỂ LUYỆN TẬP HIỆU QUẢ HƠN</div>' : ''}
-    ${o && o.set === 'q1p' ? (c => c.n ? `<details class="gm2"><summary>Xem lại ghi nhớ ngữ pháp <small>${esc(lessonNm('q1g', o.exam))} · ${c.n} điểm</small></summary>${c.top}${c.cols}</details>` : '')(gramCols('q1g', o.exam))
+    ${o && o.set === 'q1p' ? (c => c.n ? `<details class="gm2"><summary>Xem lại ghi nhớ ngữ pháp <small>${esc(lessonNm('q1g', o.exam))}${c.n > 1 ? ` · ${c.n} điểm` : ''}</small></summary>${c.cols}</details>` : '')(gramCols('q1g', o.exam, gpOf(o)))
       : o && isGram(o.set) ? `<details class="gnote gmini" style="${catVars(setVar(o.set))}"><summary>📖 Xem lại ghi nhớ ngữ pháp</summary>${(setInfo(o.set).notes || {})[o.exam] || ''}</details>` : ''}
     ${o ? `${SW_V ? '<div class="swgrid">' : ''}<div class="qcard" id="q"></div>
     <div class="nav"${S.opt.kwret ? ' style="display:none"' : ''}>
@@ -1841,9 +1852,7 @@ function render(){
     ${!S.opt.srs && !S.opt.kwret && S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   if (SW_V) svMount(o, svY);
-  if (o && o.set === 'q1p' && $('#gpn')) {   // practising one point: open that point; mixed: never hint at the answer, keep the point opened last
-    const lb = S.opt.part ? String(((setInfo('q1p').parts || {})[o.exam] || {})[S.opt.part] || '') : '', G = lb ? gramCards('q1g', o.exam).G : [];
-    bindGramTwo('q1g', o.exam, o.exam < 99 ? G.findIndex(g => g.no === lb.split(' · ')[0]) : G.findIndex(g => lb.includes(g.w.replace(/<[^>]+>/g, '')))); }
+  if (o && o.set === 'q1p' && $('#gpn')) bindGramTwo('q1g', o.exam, gpOf(o));
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { TRTYPE = b.dataset.tr === '1'; try { localStorage.setItem('yx-trtype', TRTYPE ? '1' : '0'); } catch (e) {} render(); });
   $('#back').onclick = S.opt.kwret ? () => backToKewen(S.opt.kwret) : S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.srs ? showHome : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : S.opt.set === 'q1p' ? () => showGram(S.opt.exam, 'q1g') : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   if (XC) {
