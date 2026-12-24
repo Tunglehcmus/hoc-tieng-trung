@@ -513,7 +513,7 @@ kbd{font:11px var(--ui);border:1px solid var(--line);border-bottom-width:2px;bor
 .hit .hopt.ok{color:var(--ok)}.hit .hopt.ok b{color:var(--ok)}
 .stem.vi{font-family:var(--ui);font-size:21px;line-height:1.75;letter-spacing:0;word-break:normal}
 u.req{color:var(--req);text-decoration:underline 2px;text-underline-offset:4px;font-weight:700}
-.answer-line u.req{text-decoration-thickness:2px} u.req.rb{margin-right:.5em} u.req.rb span{letter-spacing:-.5em}
+.answer-line u.req{text-decoration-thickness:2px} .vw{color:var(--req)} u.req.rb{margin-right:.5em} u.req.rb span{letter-spacing:-.5em}
 b.emph{font-weight:800}
 .reqbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;font-size:14px;color:var(--muted)}
 .reqbar .hintw{display:flex;flex-wrap:wrap;gap:6px}
@@ -1752,6 +1752,14 @@ function svHas(o){
   const req = new Set(v.long ? ITEMS.filter(x => x.set === 'swd' && x.exam === v.exam && x.part === v.part && x.dir === 'vz' && !x.long && t.includes(x.answer)).flatMap(x => x.req) : v.req);
   return w => req.has(w) || w.length > 1 && t.includes(w) || ({凶: /得最?凶/, 发火: /发过火/}[w] || /$^/).test(t);
 }
+// words of the lesson's 生词 table shown in red inside a Chinese question (anh 2026-12-24: sw3 and swd Trung → Việt). Longest word first;
+// VOCNOT: longer words that only contain a one-character word of the list (投 is not in 投资), left plain
+const VOCRX = {}, VOCNOT = ['租金', '房租', '投入', '投资', '建设'];
+function vocHtml(tx, k){
+  const v = ((setInfo('swd') || {}).voc || {})[k]; if (!v) return esc(tx);
+  if (!VOCRX[k]) { const w = new Set(Object.values(v).flat().map(x => x[0])); VOCRX[k] = {w, rx: new RegExp([...w, ...VOCNOT].sort((a, b) => b.length - a.length).join('|'), 'g')}; }
+  const {w, rx} = VOCRX[k]; return esc(tx).replace(rx, m => w.has(m) ? `<span class="vw">${m}</span>` : m);
+}
 // own meaning for a word: st.res['!v:<lesson>-<part>:<word>'] = {v, t}; synced like a result, kept when progress is reset. Empty = book list meaning again
 const svKey = (k, p, w) => '!v:' + k + '-' + p + ':' + w[0];
 const svMean = (k, p, w) => { const e = st.res[svKey(k, p, w)], own = !!(e && e.v); return `<button type="button" class="v${own ? ' own' : ''}" data-sve="${p}" title="${own ? 'Nghĩa gốc: ' + esc(w[3]) + '. ' : ''}Bấm để sửa nghĩa">${esc(own ? e.v : w[3])}</button>`; };
@@ -2557,7 +2565,7 @@ const optKeys = o => isRead(o.set) || hasParts(o.set) ? Object.keys(o.options ||
 function renderChoice(o, q){
   const r = st.res[o.key]; const done = !!r && r.a; const picked = r && r.a;
   const opts = o.options || {};
-  let stem = esc(o.stem);
+  let stem = o.set === 'sw3' ? vocHtml(o.stem, o.exam) : esc(o.stem);
   const shown = done && okPick(o, picked) ? picked : o.answer;
   const fill = done && opts[shown] ? `<span class="blank">${esc(opts[shown])}</span>` : '<span class="blank">&nbsp;</span>';
   const noBlank = !stem.includes('＿＿＿');
@@ -2582,7 +2590,7 @@ function renderPick(o, q){
   if (PK.key !== o.key) PK = {key: o.key, fill: o.answers.map(() => ''), cur: 0};
   const fill = done ? r.fill : PK.fill;
   let i = -1;
-  const stem = esc(o.stem).replace(/＿＿＿/g, () => { i++;
+  const stem = (o.set === 'sw3' ? vocHtml(o.stem, o.exam) : esc(o.stem)).replace(/＿＿＿/g, () => { i++;
     const w = fill[i], a = o.answers[i];
     if (done) return w === a ? `<span class="pslot ok">${esc(w)}</span>` : `${w ? `<span class="pslot bad">${esc(w)}</span>` : ''}<span class="pslot ok">${esc(a)}</span>`;
     return `<button class="pslot ${w ? '' : 'pe'} ${i === PK.cur ? 'cur' : ''}" data-i="${i}" title="${w ? 'Bấm để xoá' : 'Chỗ trống ' + (i + 1)}">${w ? esc(w) : o.answers.length > 1 ? '(' + (i + 1) + ')' : '&nbsp;'}</button>`; });
@@ -2784,7 +2792,7 @@ function renderSw(o, q){
   const keep = o.set === 'dich', shown = !!r || SW.shown || keep && !!(r0 && r0.shown), h = SW.hint;   // keep: a look at the answer is saved as progress
   q.innerHTML = metaLine(o) + `
     ${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : transLead(o)}</div>
-    <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${segHtml(o.vi)}</div>
+    <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${o.set === 'swd' && o.dir === 'zv' ? o.vi.map(s => vocHtml(s[0], o.exam)).join('') : segHtml(o.vi)}</div>
     ${o.words ? `<div class="wbank" style="margin-top:10px">${o.words.map(w => `<span class="wchip">${esc(w)}</span>`).join('')}</div>` : ''}
     ${shown ? '' : `<div class="row" style="margin-top:14px"><button class="btn primary" id="reveal">Xem đáp án</button>
       ${o.req.length && h < 2 ? `<button class="btn" id="hint">💡 ${h ? 'Gợi ý thêm' : 'Gợi ý'}</button>` : ''}
@@ -2991,7 +2999,7 @@ async function loadSets(ids, onStep){ let n = 0, q = [...ids];
   await Promise.all(Array.from({length: 4}, async () => { while (q.length) { await loadSet(q.shift()); n++; if (onStep) onStep(n, ids.length); } })); }
 // true when the sets are ready; otherwise shows a waiting screen and runs again() afterwards (unless the learner went elsewhere meanwhile)
 function need(ids, again){
-  const miss = [...new Set(ids.flatMap(id => id === 'q1p' || id === 'q1g' ? ['q1p', 'q1g'] : [id]))].filter(id => DATA.ver[id] && !LOADED.has(id));
+  const miss = [...new Set(ids.flatMap(id => id === 'q1p' || id === 'q1g' ? ['q1p', 'q1g'] : id === 'sw3' ? ['sw3', 'swd'] : [id]))].filter(id => DATA.ver[id] && !LOADED.has(id));
   if (!miss.length) return true;
   leaveQ(); S = null; const t = NAV;
   app.innerHTML = `<div class="empty">${panda('think')}<div id="ldmsg">Đang tải bài…</div></div>`;
