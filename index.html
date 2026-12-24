@@ -2042,7 +2042,8 @@ function record(o, ok, extra){ const was = everWrong(o.key) || !!(HOLD && HOLD.k
   else if (extra && extra.self) delete st.res[MISS(o.key)];   // "tự chấm đúng": the learner's own arrangement was right after all
   save(); topStats();
   const dot = app.querySelector('.dot.cur'); if (dot) { dot.className = 'dot cur ' + (ok ? 'ok' : 'bad') + (everWrong(o.key) ? ' miss' : ''); dot.title = everWrong(o.key) ? 'Câu này bạn từng làm sai' : ''; }
-  const pb = app.querySelector(`[data-swp="${o.part}"]`); if (pb) { const [d, n] = swCount(o.part); pb.querySelector('span').textContent = d + '/' + n; pb.querySelector('i').style.setProperty('--p', 100 * d / n + '%'); } }
+  swPartUp(o); }
+function swPartUp(o){ const pb = app.querySelector(`[data-swp="${o.part}"]`); if (pb) { const [d, n] = swCount(o.part); pb.querySelector('span').textContent = d + '/' + n; pb.querySelector('i').style.setProperty('--p', 100 * d / n + '%'); } }
 
 /* ---- password gate: without it the page is view-only (questions, no answers) ---- */
 const PASS_HASH = '364befe7';  // FNV-1a hash of the password, not the password itself
@@ -2792,7 +2793,7 @@ const trBar = () => `<div class="trbar" role="group" aria-label="Cách làm">${[
 function renderSw(o, q){
   const r0 = st.res[o.key], r = r0 && r0.ok != null ? r0 : null;   // th3 results saved with the old typing box may be ungraded
   if (SW.key !== o.key) SW = {key: o.key, hint: 0, shown: false};
-  const keep = o.set === 'dich', shown = !!r || SW.shown || keep && !!(r0 && r0.shown), h = SW.hint;   // keep: a look at the answer is saved as progress
+  const keep = o.set === 'dich' || o.set === 'swd' || o.set === 'th3', shown = !!r || SW.shown || keep && !!(r0 && r0.shown), h = SW.hint;   // keep: a look at the answer is saved as progress
   q.innerHTML = metaLine(o) + `
     ${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : transLead(o)}</div>
     <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${o.set === 'swd' && o.dir === 'zv' ? o.vi.map(s => vocHtml(s[0], o.exam)).join('') : segHtml(o.vi)}</div>
@@ -2807,7 +2808,7 @@ function renderSw(o, q){
   bindFlag(o);
   const g = keep ? {shown: true, text: ''} : undefined;
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  on('#reveal', () => { SW.shown = true; if (keep) { st.res[o.key] = Object.assign(st.res[o.key] || {}, {shown: true, text: '', miss: o.req, auto: null}); save(); const d = app.querySelector('.dot.cur'); if (d) d.classList.add('seen'); topStats(); } renderSw(o, q); });
+  on('#reveal', () => { SW.shown = true; if (keep) { st.res[o.key] = Object.assign(st.res[o.key] || {}, {shown: true, text: '', miss: o.req, auto: null}); save(); const d = app.querySelector('.dot.cur'); if (d) d.classList.add('seen'); topStats(); swPartUp(o); } renderSw(o, q); });
   on('#hint', () => { SW.hint++; renderSw(o, q); });
   on('#g-ok', () => { record(o, true, g); renderQ(o); });
   on('#g-bad', () => { record(o, false, g); renderQ(o); });
