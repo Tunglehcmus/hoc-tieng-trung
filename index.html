@@ -190,11 +190,21 @@ h2.h-book .bk small{font-size:13.5px;font-weight:600;color:var(--muted);margin-l
 .gpts{padding-left:20px;margin:0} .gpts>li{margin:8px 0} .gpts ul{padding-left:18px;margin:4px 0}
 .gnote .ex{margin:2px 0 2px 4px} .gnote .ok{color:var(--ok);font-weight:800} .gnote .bad{color:var(--bad);font-weight:800}
 .q1g .gintro{margin:0 0 10px;color:var(--muted);font-size:14px}
-.ntabs{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 60px);z-index:4;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -4px 8px;padding:8px 4px;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px)}
-.ntabs::-webkit-scrollbar{display:none}
-.ntab{flex:1 0 auto;min-width:96px;display:grid;justify-items:start;text-align:left;border:1.5px solid var(--line);background:var(--paper);border-radius:14px;padding:6px 12px;cursor:pointer}
-.ntab .zh{font-family:var(--zh);font-size:17px;font-weight:700} .ntab small{color:var(--muted);font-weight:700;font-size:11.5px}
-.ntab:hover{border-color:var(--cc)} .ntab[aria-selected="true"]{background:var(--cc);border-color:var(--cc)} .ntab[aria-selected="true"] .zh,.ntab[aria-selected="true"] small{color:var(--on-accent)}
+/* q1g page (anh chọn Mẫu 2, 2026-12-24): all lessons in one frame, points on the left, the chosen point on the right */
+.ntabs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px;margin:12px 0 0;background:var(--paper);border:1.5px solid var(--line);border-radius:16px}
+.ntab{padding:8px 2px;border:2px solid transparent;border-radius:10px;background:none;font-family:var(--zh);font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer} .ntab.tp{grid-column:span 5}
+.ntab:hover,.gpl button:hover{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)} .ntab[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.gph{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin:22px 2px 10px} .gph b{font-family:var(--zh);font-size:22px} .gph span{flex:1;color:var(--muted);font-weight:700;font-size:14.5px;white-space:nowrap}
+.glk{border:0;background:none;color:var(--accent);font:800 14.5px var(--ui);cursor:pointer;padding:6px 4px;text-align:left} .glk:hover{text-decoration:underline} .glk .zh{font-size:16px}
+.gcrd{background:var(--paper);border:1.5px solid var(--line);border-left-width:1.5px;border-radius:18px;margin:0}
+.gp2{display:grid;grid-template-columns:270px minmax(0,1fr);gap:16px;align-items:start}
+.gpl{position:sticky;top:calc(env(safe-area-inset-top, 0px) + 72px);max-height:calc(100vh - 90px);overflow-y:auto;padding:8px} .gpl button{display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;width:100%;padding:8px 10px 8px 6px;border:0;border-left:4px solid transparent;border-radius:8px;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.gpl .w{font-family:var(--zh);font-size:18px;font-weight:700;line-height:1.4} .gpl .no{font-family:var(--zh);font-size:14.5px;font-weight:700;color:var(--muted)} .gpl small{grid-column:2;font-size:13px;font-weight:600;line-height:1.4;color:var(--muted)} .gpl button[aria-selected="true"]{background:var(--accent-soft);border-left-color:var(--accent)}
+.gpl.nn button{grid-template-columns:minmax(0,1fr);padding-left:10px} .gpl.nn .no{display:none} .gpl.nn small{grid-column:1}
+.gpn{padding:18px 24px;line-height:1.7;scroll-margin-top:76px} .gpn .hd{padding-bottom:12px;border-bottom:1px solid var(--line)} .gpn .hd .w{font-family:var(--zh);font-size:28px;font-weight:700;line-height:1.35;margin-right:10px} .gpn .hd .py{color:var(--muted);font-weight:600;font-size:15px} .gpn .hd .m{display:block;font-size:17px;font-weight:600}
+.gpn .pf{display:flex;justify-content:space-between;gap:10px;margin-top:18px;padding-top:10px;border-top:1px solid var(--line)} .gpn .pf .glk:last-child{margin-left:auto;text-align:right}
+.gnote.q1px{border-left:1.5px solid var(--line);margin-top:18px} .gnote.q1px h3{color:var(--ink)}
+@media (max-width:760px){.ntabs{grid-template-columns:repeat(5,1fr)} .ntab{font-size:15px} .ntab.tp{padding:5px 2px} .gp2{grid-template-columns:minmax(0,1fr);gap:12px} .gpl{position:static;max-height:none;display:grid;grid-template-columns:1fr 1fr} .gpl button{grid-template-columns:26px minmax(0,1fr);padding:7px 4px} .gpl .w{font-size:16px} .gpl .no{font-size:13px} .gpl small{display:none} .gph{gap:4px 8px} .gph b{font-size:20px} .gph span,.gph .glk{font-size:13.5px} .gpn{padding:14px} .gpn .hd .w{font-size:24px}}
 .gnav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
 .gchip{border:1.5px solid var(--line);background:var(--paper);border-radius:999px;padding:3px 11px;font-size:14px;font-family:var(--zh);cursor:pointer}
 .gchip b{font-family:var(--body, inherit);font-size:11px;color:var(--cc);margin-right:2px} .gchip:hover{border-color:var(--cc)} .gchip.all{font-family:inherit;font-weight:700;color:var(--muted)}
@@ -207,7 +217,7 @@ details.gp>summary{position:relative;padding-right:34px !important} details.gp>s
 .gp .w{font-family:var(--zh);font-size:22px;font-weight:700;color:var(--ink)} .gp .py{color:var(--muted);font-style:italic;font-size:14px}
 .gp .pos{font-size:12px;font-weight:700;border:1px solid var(--pos);border-radius:999px;padding:0 8px;color:var(--pos);background:var(--pos-soft)} .gp .m{flex-basis:100%;font-size:14px;color:var(--ink);padding-left:40px}
 .gp .gb{padding:2px 14px 12px;border-top:1px dashed var(--line)}
-.gp .focus{margin:10px 0 0;padding:6px 10px;background:var(--tt);border-radius:10px;font-size:14px}
+.gp .focus,.gpn .focus{margin:10px 0 0;padding:6px 10px;background:var(--tt);border-radius:10px;font-size:14px}
 .gnote b.k2{color:var(--pos);font-weight:800} .ck{color:var(--ok);font-weight:800} .cx{color:var(--bad);font-weight:800}
 .gs{margin-top:12px} .gs h4{margin:0 0 6px;font-size:14px;color:var(--cc);text-transform:uppercase;letter-spacing:.04em}
 .gs ul{margin:4px 0;padding-left:20px} .gs li{margin:3px 0} .gs .sub{margin:8px 0 4px;font-weight:800;font-size:14px}
@@ -218,7 +228,7 @@ details.gp>summary{position:relative;padding-right:34px !important} details.gp>s
 .grp>i::before{content:'';position:absolute;left:0;right:0;top:1px;height:8px;border:solid var(--ink);border-width:0 1.5px 1.5px}
 .arw{display:inline-block;position:relative;padding-top:17px;white-space:nowrap} .arw>i{position:absolute;top:2px;height:15px;left:var(--l);right:var(--r);border:solid var(--bad);border-width:2px 2px 0}
 .arw>i::before,.arw>i::after{content:'';position:absolute;bottom:-3px;border:solid transparent;border-width:7px 5px 0;border-top-color:var(--bad)} .arw>i::before{left:-6px} .arw>i::after{right:-6px}
-.gnote b.k{color:var(--bad)} .gnote .add{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;background:var(--gold-soft);color:var(--warn);border:1px solid var(--gold);border-radius:6px;padding:0 5px;vertical-align:1px}
+.gnote b.k{color:var(--bad)} .gnote .add,.hint .add{display:inline-block;font-size:10px;font-weight:800;text-transform:uppercase;background:var(--gold-soft);color:var(--warn);border:1px solid var(--gold);border-radius:6px;padding:0 5px;vertical-align:1px}
 .exl{margin:3px 0 3px 4px;font-size:15px} .exl i{color:var(--muted);font-style:normal;font-size:14px} .exl .zh,.fm .zh,.gtab .zh{font-size:1.06em}
 .exl.seg span{display:inline-block;border-bottom:2px solid var(--line);margin:0 3px 2px 0;padding:0 2px}
 .tr{margin:3px 0 3px 4px;font-size:15px} .tr small{color:var(--muted)}
@@ -1037,13 +1047,12 @@ function showGram(k, id = 'ngf'){
   const parts = [...new Set(all.map(o => o.part))];
   if (noteOnly(id)) { try { localStorage.setItem('yx-ntab-' + id, k); } catch(e){} }
   app.innerHTML = (noteOnly(id) ? `<div class="toolbar"><span class="title gt" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">${x.zh}</span>${x.vi}</span><button class="btn" id="back">← Trang chủ</button></div>
-    <nav class="ntabs" role="tablist" aria-label="Chọn bài" style="${catVars(setVar(id))}">${examNums(id).map(j => { const nm = examName(id, j).replace(/^[\d–]+\s+/, '');
-      return `<button class="ntab" role="tab" data-go="${j}" aria-selected="${j === k}"><span class="zh">${esc(nm)}</span><small>${j >= 99 ? 'Chuyên đề' : 'Bài ' + j} · ${x.cnt[j]} thẻ</small></button>`; }).join('')}</nav>`
+    <nav class="ntabs" role="tablist" aria-label="Chọn bài">${examNums(id).map(j => `<button class="ntab${j >= 99 ? ' tp' : ''}" role="tab" data-go="${j}" aria-selected="${j === k}">${esc(lessonNm(id, j))}</button>`).join('')}</nav>`
     : `<div class="toolbar"><span class="title gt" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">${examName(id, k)}</span>${examVi(id, k)}</span><button class="btn" id="back">← Chọn bài</button></div>`) + `
     ${dictBox(id, k, all)}
-    <section class="gnote${noteOnly(id) ? ' q1g' : ''}" style="${catVars(setVar(id))}"><h3>${isLsn(id) ? '🎧 Cách luyện nghe' : '📖 Ghi nhớ ngữ pháp'}</h3>${(x.notes || {})[k] || ''}</section>
+    ${noteOnly(id) ? gramTwo(id, k) : `<section class="gnote" style="${catVars(setVar(id))}"><h3>${isLsn(id) ? '🎧 Cách luyện nghe' : '📖 Ghi nhớ ngữ pháp'}</h3>${(x.notes || {})[k] || ''}</section>`}
     ${noteOnly(id) ? practiceBox(id, k) : ''}
-    ${noteOnly(id) ? `<div class="row" style="margin-top:12px">${(n => n ? `<button class="btn" data-go="${n}" data-top="1">Bài tiếp: ${esc(examName(id, n).replace(/^[\d–]+\s+/, ''))} →</button>` : '')(examNums(id)[examNums(id).indexOf(k) + 1])}</div>` : `<h2><span class="zh">练习</span> Bài tập (có đáp án)</h2>
+    ${noteOnly(id) ? `<div class="row" style="margin-top:12px">${(n => n ? `<button class="btn" data-go="${n}" data-top="1">Bài tiếp: ${esc(lessonNm(id, n))} →</button>` : '')(examNums(id)[examNums(id).indexOf(k) + 1])}</div>` : `<h2><span class="zh">练习</span> Bài tập (có đáp án)</h2>
     ${id === 'tl' && k === 6 ? (() => { const lb = p => (((x.parts || {})[k] || {})[p] || p).split(' · '), rows = [];
       parts.forEach(p => { const [l, t] = lb(p); let r = rows.find(r => r.l === l); if (!r) rows.push(r = {l, ps: []}); r.ps.push([p, t]); });
       return `<div class="lrows" style="${catVars(setVar(id))};--r:${Math.ceil(rows.length / 2)}">${rows.map((r, i) => { const [zh, ...nm] = r.l.split(' ');
@@ -1055,16 +1064,44 @@ function showGram(k, id = 'ngf'){
   $('#back').onclick = () => noteOnly(id) ? showHome() : showExams(id);
   if ($('#allg')) $('#allg').onclick = () => startSession({set: id, exam: k});
   app.querySelectorAll('[data-go]').forEach(b => b.onclick = () => { const y = window.scrollY; showGram(+b.dataset.go, id); if (!b.dataset.top && noteOnly(id)) window.scrollTo(0, Math.min(y, app.querySelector('.ntabs').offsetTop)); });
-  { const t = app.querySelector('.ntab[aria-selected="true"]'); if (t) t.scrollIntoView({block: 'nearest', inline: 'center'}); }
+  if (noteOnly(id)) bindGramTwo(id, k);
   app.querySelectorAll('.gchip[data-g]').forEach(b => b.onclick = () => { const all = [...app.querySelectorAll('details.gp')];
     if (b.dataset.g === '*') { const op = !all.every(d => d.open); all.forEach(d => d.open = op); return; }
     const d = document.getElementById(b.dataset.g); if (d) { d.open = true; d.scrollIntoView({behavior: 'smooth', block: 'start'}); } });
   app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => startSession({set: id, exam: k, part: b.dataset.part}));
   app.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => startSession(b.dataset.pp === '*' ? {set: PRACTICE_OF[id], exam: k} : b.dataset.pp === 'mix' ? {set: PRACTICE_OF[id], exam: k, mix: 1} :  {set: PRACTICE_OF[id], exam: k, part: b.dataset.pp}));
-  { const j = app.querySelector('#q1px'), h = app.querySelector('.gnote.q1g h3'); if (j && h) { const a = document.createElement('button'); a.className = 'btn sm'; a.style.marginLeft = '10px';
-    a.textContent = '✏️ Bài tập ↓'; a.onclick = () => j.scrollIntoView({behavior: 'smooth', block: 'start'}); h.appendChild(a); } }
   app.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => startSession({set: id, exam: k, part: 'dict', sp: b.dataset.sp}));
   window.scrollTo(0, 0);
+}
+const lessonNm = (id, k) => examName(id, k).replace(/^[\d–]+\s+/, '');   // '48–57 第七课' → '第七课'
+// q1g: the cards (details.gp) of a lesson shown as list + one open point; anything else in the notes (summary table of a 专题) stays above
+const GP_AT = {};   // lesson → point last opened, so coming back from an exercise shows the same one
+function gramCards(id, k){
+  const d = document.createElement('div'); d.innerHTML = (setInfo(id).notes || {})[k] || '';
+  const G = [...d.querySelectorAll('details.gp')].map(g => { const q = c => (g.querySelector('summary .' + c) || {}).innerHTML || ''; return {no: q('no'), w: q('w'), py: q('py'), pos: q('pos'), m: q('m'), body: g.querySelector('.gb').innerHTML}; });
+  d.querySelectorAll('details.gp,.gnav').forEach(e => e.remove());
+  if (k < 99) d.querySelectorAll('.gintro').forEach(e => e.remove());   // "bấm từng thẻ để mở": not true any more
+  return {G, top: d.innerHTML.trim()};
+}
+function gramTwo(id, k){
+  const {G, top} = gramCards(id, k), n = PRACTICE_OF[id] ? ITEMS.filter(o => o.set === PRACTICE_OF[id] && o.exam === k).length : 0;
+  return `${top ? `<section class="gnote gcrd q1g" style="${catVars(setVar(id))};margin-top:14px">${top}</section>` : ''}
+    <div class="gph"><b>${esc(lessonNm(id, k))}</b><span>${G.length} điểm ngữ pháp</span><button class="glk" id="toex" hidden>Bài tập${n ? ` (${n} câu)` : ''} ↓</button></div>
+    <div class="gp2" style="${catVars(setVar(id))}"><div class="gcrd gpl${k >= 99 ? ' nn' : ''}" role="tablist" aria-label="Điểm ngữ pháp">${G.map((g, i) => `<button role="tab" data-gp="${i}"><span class="no">${g.no}</span><span class="w">${g.w}</span><small>${g.m}</small></button>`).join('')}</div>
+    <section class="gnote gcrd q1g gpn" id="gpn" role="tabpanel"></section></div>
+    <p class="hint" style="margin:10px 2px 0"><span class="add">bổ sung</span> = ý soạn thêm, không có trong file gốc.</p>`;
+}
+function bindGramTwo(id, k){
+  const {G} = gramCards(id, k), P = $('#gpn'); if (!P || !G.length) return;
+  const show = (i, move) => { const g = G[GP_AT[k] = i];
+    P.innerHTML = `<div class="hd"><span class="w">${g.w}</span><span class="py">${[g.py, g.pos].filter(Boolean).join(' · ')}</span><span class="m">${g.m}</span></div>${g.body}
+      <div class="pf">${i ? `<button class="glk" data-gp="${i - 1}">← <span class="zh">${G[i - 1].w}</span></button>` : ''}${i < G.length - 1 ? `<button class="glk" data-gp="${i + 1}"><span class="zh">${G[i + 1].w}</span> →</button>` : ''}</div>`;
+    app.querySelectorAll('.gpl [data-gp]').forEach((b, j) => b.setAttribute('aria-selected', j === i));
+    P.querySelectorAll('[data-gp]').forEach(b => b.onclick = () => show(+b.dataset.gp, true));
+    if (move) { const y = P.getBoundingClientRect().top; if (y < 60 || y > innerHeight * .45) P.scrollIntoView({block: 'start'}); } };
+  app.querySelectorAll('.gpl [data-gp]').forEach(b => b.onclick = () => show(+b.dataset.gp, true));
+  show(Math.min(GP_AT[k] || 0, G.length - 1));
+  const j = $('#q1px'); if (j) { $('#toex').hidden = false; $('#toex').onclick = () => j.scrollIntoView({behavior: 'smooth', block: 'start'}); }
 }
 // q1g lesson tab: its practice questions (set q1p = copies from tab 练习), one button per grammar point
 const PRACTICE_OF = {q1g: 'q1p'};
