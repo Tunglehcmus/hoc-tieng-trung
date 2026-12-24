@@ -190,6 +190,9 @@ h2.h-book .bk small{font-size:13.5px;font-weight:600;color:var(--muted);margin-l
 .gpts{padding-left:20px;margin:0} .gpts>li{margin:8px 0} .gpts ul{padding-left:18px;margin:4px 0}
 .gnote .ex{margin:2px 0 2px 4px} .gnote .ok{color:var(--ok);font-weight:800} .gnote .bad{color:var(--bad);font-weight:800}
 .q1g .gintro{margin:0 0 10px;color:var(--muted);font-size:14px}
+/* set dich: two ways to do it */
+.trbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;margin:10px 0 12px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px}
+.trbar button{padding:8px;border:2px solid transparent;border-radius:11px;background:none;color:var(--ink);font:800 15.5px var(--ui);line-height:1.4;cursor:pointer} .trbar small{display:block;font-weight:600;font-size:13px;color:var(--muted)} .trbar button:hover{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)} .trbar button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
 /* q1g page (anh chọn Mẫu 2, 2026-12-24): all lessons in one frame, points on the left, the chosen point on the right */
 .ntabs{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;padding:8px;margin:12px 0 0;background:var(--paper);border:1.5px solid var(--line);border-radius:16px}
 .ntab{padding:8px 2px;border:2px solid transparent;border-radius:10px;background:none;font-family:var(--zh);font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;cursor:pointer} .ntab.tp{grid-column:span 5}
@@ -470,6 +473,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .dot{width:32px;height:28px;border-radius:10px;border:1.5px solid var(--line);background:var(--paper);font-size:11px;font-weight:700;color:var(--muted)}
 .dot.ok{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
 .dot.bad{background:var(--bad-soft);border-color:var(--bad);color:var(--bad)}
+.dot.seen{background:color-mix(in srgb,var(--muted) 20%,var(--paper));border-color:var(--muted);color:var(--ink)}
 .dot.cur{outline:2.5px solid var(--gold);outline-offset:1px}
 .dot.miss{position:relative}
 .dot.miss::after{content:'★';position:absolute;top:-7px;right:-6px;font-size:12px;line-height:1;color:#e0a100;text-shadow:0 0 2px var(--paper),0 0 2px var(--paper)}
@@ -1176,7 +1180,7 @@ function folderCard(f){
     <span class="ico" aria-hidden="true">${f.ico}</span><span class="zh">${f.zh}</span>${f.vi ? `<span class="vi">${f.vi}</span>` : ''}
     ${s.total && s.done === s.total ? '<span class="done-badge" title="Đã làm xong">🎋</span>' : ''}
     <span class="bar"><i class="ok" style="width:${s.total ? s.ok/s.total*100 : 0}%"></i><i class="bad" style="width:${s.total ? s.bad/s.total*100 : 0}%"></i></span>
-    <span class="meta">${s.total ? `<span>${noteOnly(sets[0]) ? setInfo(sets[0]).pts + ' điểm ngữ pháp' : sets.length + ' mục'} · ${s.total} câu</span><span>Đã làm ${s.done}</span>${s.done?`<span>Đúng ${Math.round(s.ok/s.done*100)}%</span>`:''}` : `<span>${sets.map(setInfo).reduce((a, x) => a + (x.pts || 0), 0)} điểm ngữ pháp</span>`}</span>
+    <span class="meta">${s.total ? `<span>${noteOnly(sets[0]) ? setInfo(sets[0]).pts + ' điểm ngữ pháp' : sets.length + ' mục'} · ${s.total} câu</span><span>Đã làm ${s.done}</span>${s.ok + s.bad?`<span>Đúng ${okPct(s)}%</span>`:''}` : `<span>${sets.map(setInfo).reduce((a, x) => a + (x.pts || 0), 0)} điểm ngữ pháp</span>`}</span>
   </button>`;
 }
 // set cards of a tab, with each folder's sets replaced by the folder card (at the place of its first set)
@@ -1191,7 +1195,7 @@ function setCard(x){
     <span class="ico" aria-hidden="true"${icoVars(x.id)}>${SET_ICON[x.id] || '练'}</span><span class="zh">${x.zh}</span><span class="vi">${x.vi}</span>
     ${s.total && s.done === s.total ? '<span class="done-badge" title="Đã làm xong">🎋</span>' : ''}
     <span class="bar"><i class="ok" style="width:${s.total ? s.ok/s.total*100 : 0}%"></i><i class="bad" style="width:${s.total ? s.bad/s.total*100 : 0}%"></i></span>
-    <span class="meta">${noteOnly(x.id) ? `<span>${x.pts} điểm ngữ pháp · ${examNums(x.id).length} mục</span><span>Chỉ có ghi chú, chưa có bài tập</span>` : `<span>${s.total} ${isFC(x.id) ? 'thẻ' : x.id === 'kw1' ? 'bài khóa' : 'câu'}${x.exams ? ` · ${examNums(x.id).length} ${unitVi(x.id)}` : ''}</span><span>Đã làm ${s.done}</span>${s.done?`<span>Đúng ${Math.round(s.ok/s.done*100)}%</span>`:''}`}</span>
+    <span class="meta">${noteOnly(x.id) ? `<span>${x.pts} điểm ngữ pháp · ${examNums(x.id).length} mục</span><span>Chỉ có ghi chú, chưa có bài tập</span>` : `<span>${s.total} ${isFC(x.id) ? 'thẻ' : x.id === 'kw1' ? 'bài khóa' : 'câu'}${x.exams ? ` · ${examNums(x.id).length} ${unitVi(x.id)}` : ''}</span><span>Đã làm ${s.done}</span>${s.ok + s.bad?`<span>Đúng ${okPct(s)}%</span>`:''}`}</span>
   </button>`;
 }
 const groupName = (set, k) => ((setInfo(set) || {}).names || {})[k];
@@ -1206,15 +1210,16 @@ function srcLabel(o){
   return `${lessonName(o.lesson)} · ${o.section}${o.sub ? ' · ' + esc(o.sub) : ''} · câu (${o.num}) · trang sách ${o.bookPage}`;
 }
 // wrong answers ignore the lesson chip of tab 练习 (it would hide every other book's mistakes)
-const isWrong = o => !!st.res[o.key] && !st.res[o.key].ok;
+const isWrong = o => !!st.res[o.key] && st.res[o.key].ok === false;   // an answer only looked at (ok null) is not wrong
 function inLesson(o){ return !o.set && (st.lesson === 'all' || String(o.lesson) === String(st.lesson)) }   // only the questions of 《现代汉语实用语法分析》 (anh 2026-12-22: the cards under that book must not count other sets)
 function stats(list){
-  let ok = 0, bad = 0; list.forEach(o => { const r = st.res[o.key]; if (r) r.ok ? ok++ : bad++ });
-  return {ok, bad, done: ok + bad, total: list.length};
+  let ok = 0, bad = 0, seen = 0; list.forEach(o => { const r = st.res[o.key]; if (r) r.ok ? ok++ : r.ok === false ? bad++ : seen++ });
+  return {ok, bad, seen, done: ok + bad + seen, total: list.length};   // seen = answer looked at, not graded
 }
+const okPct = s => s.ok + s.bad ? Math.round(s.ok / (s.ok + s.bad) * 100) : 0;   // % right among graded answers
 function topStats(){
   const s = stats(ITEMS.filter(o => o.set !== 'q1p'));   // q1p = copies of tab 练习 questions: not counted twice
-  $('#topstats').textContent = `Đã làm ${s.done}/${s.total} · Đúng ${s.done ? Math.round(s.ok / s.done * 100) : 0}%`;
+  $('#topstats').textContent = `Đã làm ${s.done}/${s.total} · Đúng ${okPct(s)}%`;
 }
 
 /* ---------------- Home ---------------- */
@@ -1315,12 +1320,12 @@ function heroHtml(wrongN){
     act = '<button class="btn primary" data-start="15">Làm Kiểm tra đầu vào</button>';
   } else if (s.done === s.total) {
     hi = '<span class="zhf">太棒了！</span>Hoàn thành!';
-    say = `Bạn đã làm hết ${s.total} câu, đúng <b>${Math.round(s.ok / s.done * 100)}%</b>. Ôn lại câu sai để nhớ lâu hơn nhé.`;
+    say = `Bạn đã làm hết ${s.total} câu, đúng <b>${okPct(s)}%</b>. Ôn lại câu sai để nhớ lâu hơn nhé.`;
   } else {
     hi = '<span class="zhf">加油！</span>Cố lên!';
-    say = `Đã làm <b>${s.done}</b> câu, đúng <b>${Math.round(s.ok / s.done * 100)}%</b>. ${wrongN ? `Còn ${wrongN} câu sai chờ bạn ôn lại.` : 'Chưa có câu sai nào, giỏi quá!'}`;
+    say = `Đã làm <b>${s.done}</b> câu, đúng <b>${okPct(s)}%</b>. ${wrongN ? `Còn ${wrongN} câu sai chờ bạn ôn lại.` : 'Chưa có câu sai nào, giỏi quá!'}`;
   }
-  const acc = s.done ? s.ok / s.done : 0;
+  const acc = okPct(s) / 100;
   const mood = !unlocked() ? 'normal' : !s.done ? 'hero' : s.done === s.total || acc >= .8 ? 'cheer' : 'think';
   return `<section class="hero">${xmasHeroDeco()}<button class="mascot" id="mascot" data-mood="${mood}" type="button" title="Bấm vào gấu để nghe gấu nhắc nhở" aria-label="Bấm vào gấu để nghe một lời nhắc">${panda(mood)}<span class="tap" aria-hidden="true">👆</span></button>
     <div class="bubble"><div class="hi">${hi}</div><div class="say">${say}</div>${act ? `<div class="row">${act}</div>` : ''}</div></section>`;
@@ -1396,7 +1401,7 @@ function showHome(){
         <span class="ico" aria-hidden="true">${CAT_ICON[c.id]}</span><span class="zh">${c.zh}</span><span class="vi">${c.vi}</span>
         ${s.done === s.total ? '<span class="done-badge" title="Đã làm xong">🎋</span>' : ''}
         <span class="bar"><i class="ok" style="width:${s.ok/s.total*100}%"></i><i class="bad" style="width:${s.bad/s.total*100}%"></i></span>
-        <span class="meta"><span>${s.total} câu</span><span>Đã làm ${s.done}</span>${s.done?`<span>Đúng ${Math.round(s.ok/s.done*100)}%</span>`:''}</span>
+        <span class="meta"><span>${s.total} câu</span><span>Đã làm ${s.done}</span>${s.ok + s.bad?`<span>Đúng ${okPct(s)}%</span>`:''}</span>
       </button>`}).join('')}</div>
     ${SETS.some(x => x.group === 'gp') ? `<h2 class="h-book"><span class="zh">练习</span><span>Bài tập thuộc giáo trình</span><span class="bk">《HSK 帮你顺利通8级之语法篇》</span></h2>
     <div class="grid cmp">${SETS.filter(x => x.group === 'gp').map(setCard).join('')}</div>` : ''}`
@@ -1806,6 +1811,7 @@ function render(){
       <label class="tog"><input type="checkbox" id="onlynew" ${S.onlyNew?'checked':''}> Bỏ câu đã đúng</label>`}
       <button class="btn${S.opt.kwret ? ' primary' : ''}" id="back">${S.opt.kwret ? '← Về bài khóa' : XC ? (XCHOME ? '← Trang chủ' : '← 发展汉语') : S.opt.search != null ? '← Kết quả tìm' : S.opt.srs ? '← Trang chủ' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
     </div>
+    ${o && o.set === 'dich' && unlocked() ? trBar() : ''}
     ${XC ? (() => { const done = S.base.filter(x => st.res[x.key]).length, ok = S.base.filter(x => st.res[x.key] && st.res[x.key].ok).length;
       return `<div class="xcbar"><div class="row"><span class="lb">Phạm vi bài</span><select id="xcsp">${[['', 'Tất cả 3 đơn nguyên'], ...[3, 4, 5].map(u => [String(u), examName('fz', u) + ' · ' + Object.values(setInfo('fz').passages || {}).filter(p => p.lesson === u).map(p => p.title).join(' · ')])].map(([v, t]) => `<option value="${v}" ${v === XCSP ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
       <div class="xctabs">${[['mc', 'Trắc nghiệm'], ['xc', 'Điền chỗ trống']].map(([v, t]) => `<button class="${XCTAB === v ? 'on' : ''}" data-xctab="${v}">${t}</button>`).join('')}</div>
@@ -1823,10 +1829,11 @@ function render(){
       <span class="pos">Câu ${S.i+1} / ${S.list.length}</span>
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
-    ${swGrouped() ? swPartBar(o) : ''}<div class="dots"${S.opt.kwret ? ' style="display:none"' : ''}>${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':'bad'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}"${swGrouped() && x.part !== o.part ? ' hidden' : ''}>${k+1}</button>` }).join('')}</div>${SW_V ? `<aside id="swvoc" data-k="${o.exam}" aria-label="Từ vựng của bài"></aside></div>` : ''}
+    ${swGrouped() ? swPartBar(o) : ''}<div class="dots"${S.opt.kwret ? ' style="display:none"' : ''}>${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':r.ok===false?'bad':'seen'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}"${swGrouped() && x.part !== o.part ? ' hidden' : ''}>${k+1}</button>` }).join('')}</div>${SW_V ? `<aside id="swvoc" data-k="${o.exam}" aria-label="Từ vựng của bài"></aside></div>` : ''}
     ${!S.opt.srs && !S.opt.kwret && S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   if (SW_V) svMount(o, svY);
+  app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { TRTYPE = b.dataset.tr === '1'; try { localStorage.setItem('yx-trtype', TRTYPE ? '1' : '0'); } catch (e) {} render(); });
   $('#back').onclick = S.opt.kwret ? () => backToKewen(S.opt.kwret) : S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.srs ? showHome : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : S.opt.set === 'q1p' ? () => showGram(S.opt.exam, 'q1g') : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   if (XC) {
     $('#back').onclick = XCHOME ? showHome : () => showExams('fz');
@@ -2256,7 +2263,7 @@ function renderQInner(o, q){
   if (!unlocked()) return renderView(o, q);
   if (o.cat === 'order') return renderOrder(o, q);
   if (o.set === 'swd' || o.set === 'th3') return renderSw(o, q);
-  if (o.cat === 'trans') return renderTrans(o, q);
+  if (o.cat === 'trans') { const r = st.res[o.key]; return (r && r.shown ? !(r.text || '').trim() : !TRTYPE) ? renderSw(o, q) : renderTrans(o, q); }   // a typed answer keeps its comparison in both ways
   if (o.cat === 'pos') return renderPos(o, q);
   if (o.cat === 'choice') return renderChoice(o, q);
   if (o.cat === 'pick') return renderPick(o, q);
@@ -2739,27 +2746,31 @@ const swWho = o => o.who ? `<b>${esc(o.who)}${o.dir === 'zv' ? '：' : ': '}</b>
 const swLead = o => `Dịch ${o.long ? 'cả đoạn' : 'câu sau'} sang tiếng ${o.dir === 'zv' ? 'Việt' : 'Trung'}${o.req.length ? ', dùng đúng từ <u class="req">tô đỏ gạch chân</u>' : ''}:`;
 // anh 2026-12-24: no typing box in swd and th3 — translate in your head, show the answer, grade yourself. Nothing is saved until graded.
 let SW = {key: null, hint: 0, shown: false};
+// set dich (anh chọn Mẫu 3, 2026-12-24): two ways, chosen above the card and remembered: look at the answer (default) or type the sentence
+let TRTYPE = false; try { TRTYPE = localStorage.getItem('yx-trtype') === '1'; } catch (e) {}
+const trBar = () => `<div class="trbar" role="group" aria-label="Cách làm">${[[0, 'Xem đáp án', 'Dịch trong đầu, tự chấm'], [1, 'Gõ câu', 'Máy kiểm tra từ bắt buộc']].map(([v, a, b]) => `<button data-tr="${v}" aria-pressed="${TRTYPE === !!v}">${a}<small>${b}</small></button>`).join('')}</div>`;
 function renderSw(o, q){
   const r0 = st.res[o.key], r = r0 && r0.ok != null ? r0 : null;   // th3 results saved with the old typing box may be ungraded
   if (SW.key !== o.key) SW = {key: o.key, hint: 0, shown: false};
-  const shown = !!r || SW.shown, h = SW.hint;
+  const keep = o.set === 'dich', shown = !!r || SW.shown || keep && !!(r0 && r0.shown), h = SW.hint;   // keep: a look at the answer is saved as progress
   q.innerHTML = metaLine(o) + `
-    ${swCtx(o)}<div class="lead">${o.set === 'th3' ? transLead(o) : swLead(o)}</div>
+    ${swCtx(o)}<div class="lead">${o.set === 'swd' ? swLead(o) : transLead(o)}</div>
     <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${segHtml(o.vi)}</div>
     ${o.words ? `<div class="wbank" style="margin-top:10px">${o.words.map(w => `<span class="wchip">${esc(w)}</span>`).join('')}</div>` : ''}
     ${shown ? '' : `<div class="row" style="margin-top:14px"><button class="btn primary" id="reveal">Xem đáp án</button>
       ${o.req.length && h < 2 ? `<button class="btn" id="hint">💡 ${h ? 'Gợi ý thêm' : 'Gợi ý'}</button>` : ''}
       ${h ? `<span class="hintw">${o.req.map(w => `<span class="hw">${esc(h > 1 ? w : [...w][0] + [...w].slice(1).map(c => '()'.includes(c) ? c : '○').join(''))}</span>`).join('、')}</span>` : ''}</div>`}
     ${shown ? `<div class="result">${r ? verdictHtml(r.ok ? 'ok' : 'bad', r.ok ? 'Bạn tự chấm: đúng.' : 'Bạn tự chấm: sai. So kỹ với đáp án nhé.') : ''}
-      ${o.set === 'th3' && o.part !== 'p' ? refHtml(o) : `<span class="lb">参考答案 · Đáp án tham khảo</span><div class="answer-line" style="white-space:pre-line">${segHtml(o.zh)}</div>`}
+      ${o.set !== 'swd' && o.part !== 'p' ? refHtml(o) : `<span class="lb">参考答案 · Đáp án tham khảo</span><div class="answer-line" style="white-space:pre-line">${segHtml(o.zh)}</div>`}
       <div class="row" style="margin-top:14px">${r ? '<button class="btn" id="retry">Làm lại câu này</button>'
-        : '<span class="hint">Bạn dịch đúng không?</span><button class="btn" id="g-ok" style="border-color:var(--ok);color:var(--ok)">✓ Mình dịch đúng</button><button class="btn" id="g-bad" style="border-color:var(--bad);color:var(--bad)">✗ Mình dịch sai</button>'}</div></div>` : ''}`;
+        : '<span class="hint">Bạn dịch đúng không?</span><button class="btn" id="g-ok" style="border-color:var(--ok);color:var(--ok)">✓ Mình dịch đúng</button><button class="btn" id="g-bad" style="border-color:var(--bad);color:var(--bad)">✗ Mình dịch sai</button>' + (keep ? '<button class="btn" id="retry">Làm lại câu này</button>' : '')}</div></div>` : ''}`;
   bindFlag(o);
+  const g = keep ? {shown: true, text: ''} : undefined;
   const on = (id, f) => { const b = $(id); if (b) b.onclick = f; };
-  on('#reveal', () => { SW.shown = true; renderSw(o, q); });
+  on('#reveal', () => { SW.shown = true; if (keep) { st.res[o.key] = Object.assign(st.res[o.key] || {}, {shown: true, text: '', miss: o.req, auto: null}); save(); const d = app.querySelector('.dot.cur'); if (d) d.classList.add('seen'); topStats(); } renderSw(o, q); });
   on('#hint', () => { SW.hint++; renderSw(o, q); });
-  on('#g-ok', () => { record(o, true); renderQ(o); });
-  on('#g-bad', () => { record(o, false); renderQ(o); });
+  on('#g-ok', () => { record(o, true, g); renderQ(o); });
+  on('#g-bad', () => { record(o, false, g); renderQ(o); });
   on('#retry', () => { delete st.res[o.key]; SW.key = null; save(); topStats(); render(); });
 }
 const transLead = o => o.dir === 'zv' ? 'Dịch sang tiếng Việt:' : o.set === 'th3' ? (o.words ? 'Dịch câu sau sang tiếng Trung, chọn dùng từ trong khung:' : o.part === 'p' ? 'Dịch đoạn văn sau sang tiếng Trung:' : 'Dịch sang tiếng Trung:') : 'Dịch câu sau sang tiếng Trung. Phần <u class="req">tô đỏ gạch chân</u> bắt buộc phải dịch đúng từ, phần còn lại diễn đạt khác được nhưng phải đúng ngữ pháp.';
@@ -2910,7 +2921,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Backspace' && ORD.key === o.key && ORD.seq.length && !(st.res[o.key] && st.res[o.key].seq)) { ORD.seq.pop(); renderQ(o); e.preventDefault(); return; }
     if (e.key === 'Enter' && !(st.res[o.key] && st.res[o.key].seq) && ORD.key === o.key && orderFull(o, ORD.seq, true)) { orderCheck(o, false); e.preventDefault(); return; }
   }
-  if ((o.set === 'swd' || o.set === 'th3') && e.key === 'Enter' && $('#reveal')) { $('#reveal').click(); e.preventDefault(); return; }   // Enter shows the answer first
+  if (o.cat === 'trans' && !$('#ta') && e.key === 'Enter' && $('#reveal')) { $('#reveal').click(); e.preventDefault(); return; }   // Enter shows the answer first
   if (o.cat === 'card' && e.key === 'Enter') { const fc = $('#fc'); if (fc) fc.click(); e.preventDefault(); return; }   // flashcard: Enter flips like a click (→ still goes to the next card)
   if ((o.cat === 'pos' || o.cat === 'choice') && ('ABCD'.includes(k) && k.length === 1 || map[k]) && (o.cat === 'pos' || !o.options || o.options[map[k] || k] != null)) { answerChoice(o, map[k] || k); e.preventDefault(); }   // 3-option questions ignore D
   else if (e.key === 'ArrowRight' || e.key === 'Enter') { if (S.i < S.list.length-1) go(1); e.preventDefault(); }
