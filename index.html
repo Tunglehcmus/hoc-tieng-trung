@@ -1230,7 +1230,7 @@ let CYHID = false;
 function cyList(id, only){
   const L = setInfo(id).cy.filter(r => !only || r[3].split('-')[0] === only), les = [...new Set(L.map(r => +r[3].split('-')[0]))], hsk = id === 'xl6';
   const mark = (z, w) => { const k = z.includes(w) ? w : w.split('，').find(p => z.includes(p)) || w; return esc(z).split(esc(k)).join(`<mark>${esc(k)}</mark>`); };
-  const row = ([w, py, vi, pid, zh, zv, g, src]) => `<div class="cyr"><div class="w"><b class="zh" lang="zh">${esc(w)}</b><i>${esc(py)}</i>${g || hsk ? `<em>${[hsk ? src : '', g ? 'cụm quen dùng' : ''].filter(Boolean).join(' · ')}</em>` : ''}</div><div><div class="m">${esc(vi)}</div>${zh ? `<div class="s" lang="zh">${mark(zh, w)}</div><div class="t">${esc(zv)}</div>` : hsk ? '<div class="t">Nằm trong các lựa chọn của câu này.</div>' : w.includes('，') ? '' : '<div class="t">Có trong phần câu hỏi của bài này.</div>'}</div></div>`;
+  const row = ([w, py, vi, pid, zh, zv, g, src]) => `<div class="cyr"><div class="w"><b class="zh" lang="zh">${esc(w)}</b><i>${esc(py)}</i>${g || hsk ? `<em>${[hsk ? src : '', g ? 'cụm quen dùng' : ''].filter(Boolean).join(' · ')}</em>` : ''}</div><div><div class="m">${esc(vi)}</div>${zh ? `<div class="s" lang="zh">${mark(zh, w)}</div><div class="t">${esc(zv)}</div>` : ''}</div></div>`;
   return `<div class="row"><button class="btn" id="cyh" aria-pressed="${CYHID}"></button></div>
     <div class="cyl" id="cyl" style="${catVars(setVar(id))}">${les.map(k => `<section><h3><span>${examName(id, k)}</span><button data-les="${k}">${hsk ? 'Mở đề này' : 'Mở bài đọc'}</button></h3><div class="xrows" style="display:block">${L.filter(r => +r[3].split('-')[0] === k).map(row).join('')}</div></section>`).join('')}</div>`;
 }
