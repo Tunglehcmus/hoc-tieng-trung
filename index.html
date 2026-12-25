@@ -2317,6 +2317,14 @@ function unitsHtml(p, gl, U){
     const b = `<button class="pvb" type="button" data-pu="${i}" aria-expanded="${on.has(i)}">${on.has(i) ? 'Ẩn' : 'Dịch'}</button>`, h = passageBody(u.t, gl, ua >= u.o && ua < u.o + u.t.length ? p.ul : '', u.o, vs);
     return `<div class="pu">${h.endsWith('</p>') ? h.slice(0, -4) + b + '</p>' : h + `<div class="pvw">${b}</div>`}${u.s ? passageBody(u.s, gl, '', u.so) : ''}<div class="pvi"${on.has(i) ? '' : ' hidden'}>${passageBody(u.v.replace(/＿+/g, '______'))}</div></div>`; }).join('') + (nt < 0 ? '' : passageBody(p.text.slice(nt)));
 }
+// anh 2026-12-25: length of the passage at its end, set read only (counted here, not printed in the book): Chinese characters and punctuation 1 each, a number / Latin word 1; source line, blanks and blank numbers left out
+const CNT_ZS = new Set(['read']);
+function zsHtml(set, p){
+  if (!CNT_ZS.has(set)) return '';
+  const L = p.text.split('\n').filter(l => l.trim() && !l.startsWith('@img ')); if (L.length > 1 && /^（(?![一二三四五六七八九十\d]+）).*）$|^注：/.test(L[L.length - 1])) L.pop();
+  const n = (L.join('\n').replace(/（\d+）|＿+|\|/g, ' ').match(/[㐀-鿿]|[\u2014\u2018-\u201d\u2026\u3001-\u301f\uff01-\uff0f\uff1a-\uff20\u00b7]|[A-Za-z\d\u00c0-\u024f][A-Za-z\d\u00c0-\u024f.,:'%′″\/-]*/g) || []).length;
+  return n ? `<p class="src zs" title="Số chữ của bài, tính cả dấu câu">（${n}字）</p>` : '';
+}
 const psgTag = p => p.tg || ('阅读' + (p.n || ''));   // xl6: parts without a passage carry their own tag (第一部分…)
 function passageHtml(o){
   const p = passageOf(o); if (!p) return '';
@@ -2324,9 +2332,9 @@ function passageHtml(o){
   const showVi = PSG_VI.has(o.pid);
   const gl = glossSet(o.set) && p.sg ? p.sg : null;   // tra từ: bôi đen / chạm chữ
   const U = PARA_VI.has(o.set) && p.vi ? psgUnits(p) : null, nOn = U ? (PSG_VU.get(p) || new Set()).size : 0;
-  if (U) return `<details class="psg pv${nOn ? ' any' : ''}" ${PSG_SHUT.has(o.pid) ? '' : 'open'} data-pid="${esc(o.pid)}" data-set="${esc(o.set)}"><summary><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span><button class="btn sm" id="psgall" type="button">${nOn === U.length ? 'Ẩn hết bản dịch' : 'Hiện hết bản dịch'}</button><span class="mx">▾ bài đọc</span></summary><div class="body">${unitsHtml(p, gl, U)}${gl ? '<p class="psghint">💡 Chạm vào một từ hoặc bôi đen cụm từ để xem pinyin và nghĩa.</p>' : ''}</div></details>
+  if (U) return `<details class="psg pv${nOn ? ' any' : ''}" ${PSG_SHUT.has(o.pid) ? '' : 'open'} data-pid="${esc(o.pid)}" data-set="${esc(o.set)}"><summary><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span><button class="btn sm" id="psgall" type="button">${nOn === U.length ? 'Ẩn hết bản dịch' : 'Hiện hết bản dịch'}</button><span class="mx">▾ bài đọc</span></summary><div class="body">${unitsHtml(p, gl, U)}${zsHtml(o.set, p)}${gl ? '<p class="psghint">💡 Chạm vào một từ hoặc bôi đen cụm từ để xem pinyin và nghĩa.</p>' : ''}</div></details>
     ${o.lead ? `<div class="rlead">${esc(o.lead)}</div>` : ''}`;
-  return `<details class="psg" ${PSG_SHUT.has(o.pid) ? '' : 'open'} data-pid="${esc(o.pid)}" data-set="${esc(o.set)}"><summary><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span><span class="mx">▾ bài đọc</span></summary><div class="body">${passageBody(p.text, gl, p.ul)}${gl ? '<p class="psghint">💡 Chạm vào một từ hoặc bôi đen cụm từ để xem pinyin và nghĩa.</p>' : ''}</div>
+  return `<details class="psg" ${PSG_SHUT.has(o.pid) ? '' : 'open'} data-pid="${esc(o.pid)}" data-set="${esc(o.set)}"><summary><span class="tg">${psgTag(p)}</span><span class="zh">${esc(p.title)}</span><span class="mx">▾ bài đọc</span></summary><div class="body">${passageBody(p.text, gl, p.ul)}${zsHtml(o.set, p)}${gl ? '<p class="psghint">💡 Chạm vào một từ hoặc bôi đen cụm từ để xem pinyin và nghĩa.</p>' : ''}</div>
     ${p.vi ? `<div class="psgvi-bar"><button class="btn sm" id="psgvi" type="button">${showVi ? 'Ẩn bản dịch' : '🇻🇳 Xem bản dịch tiếng Việt'}</button></div>
     ${showVi ? `<div class="body vi"><p class="vtitle">${esc(p.viTitle || '')}</p>${passageBody(p.vi)}</div>` : ''}` : ''}</details>
     ${o.lead ? `<div class="rlead">${esc(o.lead)}</div>` : ''}`;
