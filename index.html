@@ -466,7 +466,11 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .cyr .w b{display:block;font:700 22px/1.4 var(--zh);letter-spacing:.02em} .cyr .w i{font:600 14.5px var(--ui);color:var(--cc,var(--muted))} .cyr .w em{display:block;font:600 12.5px var(--ui);color:var(--muted)}
 .cyr .m{font:700 16px/1.5 var(--ui)} .cyr .s{font:400 16.5px/1.7 var(--zh);margin-top:3px} .cyr .s mark{background:none;color:var(--cc,var(--c-hsk));font-weight:700} .cyr .t{font:600 14.5px/1.5 var(--ui);color:var(--muted)}
 /* 速记 · Học nhanh: one page per passage (set.hn) */
-.xb.off{opacity:.5;border-style:dashed} .hnh{margin:22px 2px 8px;font:700 18px/1.4 var(--ui)} .hnh small{font:600 14px var(--ui);color:var(--muted);margin-left:8px}
+.hnp.hnt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding-bottom:18px} .hnt .hnb{margin:0;justify-content:flex-end} .hnt .pg{grid-column:1/-1;display:flex;align-items:center;gap:14px;margin-top:12px;font-weight:600;font-size:14.5px;color:var(--muted);white-space:nowrap} .hnt .bar{flex:1;margin:0;height:8px}
+.hnp.hnl2{padding:4px 22px} .hnf+.hnf{border-top:1px solid var(--line)} .hnf>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 0;font-size:17px} .hnf>summary::-webkit-details-marker{display:none} .hnf>summary b{flex:1;font-weight:700} .hnf>summary span{color:var(--muted);font-weight:600;font-size:15px} .hnf>summary::after{content:'›';font-size:22px;line-height:1;color:var(--muted);transition:transform .15s} .hnf[open]>summary::after{transform:rotate(90deg)}
+.hnr{width:100%;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;color:inherit;cursor:pointer} .hnr:last-child{margin-bottom:8px} .hnr:hover{background:var(--bg)} .hnr .hk{color:var(--ok);font-weight:800;text-align:center} .hnr .hk i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid color-mix(in srgb,var(--warn) 62%,var(--muted))}
+.hnr .tt b{font:700 19px/1.45 var(--zh);margin-right:12px} .hnr .tt small{font-size:15px;color:var(--muted)} .hnr .no{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap} .hnr.nx{background:var(--bg)} .hnr .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:600px){.hnp.hnt{grid-template-columns:minmax(0,1fr);padding-bottom:14px} .hnt .hnb{margin-top:10px} .hnp.hnl2{padding:2px 16px} .hnr .tt small{display:block}}
 .hnp{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px 22px 6px;margin-bottom:14px} .hnp h2{margin:0;color:var(--ink);font:700 25px/1.4 var(--zh)} .hnp h2+p{margin:2px 0 0;color:var(--muted);font-weight:600}
 .hnp section{border-top:1px solid var(--line);margin-top:14px;padding:13px 0 12px} .hnp h3{margin:0 0 6px;font:700 15px var(--ui);color:var(--cc,var(--muted))} .hnp .y{margin:0;font-size:17.5px;line-height:1.65;font-weight:600} .hnp .n{margin:0;font-size:16px;line-height:1.65}
 .hnw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 24px} .hnw b{font:700 19px/1.4 var(--zh)} .hnw i{font:600 14px var(--ui);color:var(--cc,var(--muted));margin-left:7px} .hnw span{display:block;font-size:15px;line-height:1.45}
@@ -1282,25 +1286,32 @@ function showChengyu(id){
 /* ---- 速记 · Học nhanh (anh 2026-12-28): one page per passage of a reading book: main idea, key words, the book's questions with hidden answers (set.hn, tools/hocnhanh/).
    The learner marks each passage: st.res['!q:<set>:<pid>'] = {k: 1 known / 0 not sure, t}; synced like a result, never counted as a question ---- */
 const hnKey = (id, pid) => `!q:${id}:${pid}`, hnOf = (id, pid) => (st.res[hnKey(id, pid)] || {}).k;
-const HN_STEP = 5, hnMin = p => 1.5 + (p.text.match(/[㐀-鿿]/g) || []).length / 250;   // lessons per stretch; rough minutes for one passage (250 characters a minute + words and questions)
-let HNS = null;   // passages being gone through: {id, l: [pid…], i}
-function showHn(id){
+const HN_STEP = 5;   // lessons per stretch
+let HNS = null, HNO = null;   // passages being gone through: {id, l: [pid…], i}; stretches the learner left open: {id, s: Set}
+function showHn(id){   // the next passage on top, the stretches folded below (anh 2026-12-28: "Kiểu C")
   if (!need([id], () => showHn(id))) return;
   leaveQ(); S = null;
-  const x = setInfo(id), off = new Map(x.hn.filter(r => r[4]).map(r => [r[0], r[4]])), all = x.hn.filter(r => !r[4]).map(r => r[0]), les = [...new Set(x.hn.map(r => r[0]).map(p => x.passages[p].lesson))], of = v => all.filter(p => hnOf(id, p) === v), nw = of(undefined), un = of(0);
+  const x = setInfo(id), P = x.passages, all = x.hn.filter(r => !r[4]).map(r => r[0]), off = x.hn.filter(r => r[4]), les = [...new Set(x.hn.map(r => P[r[0]].lesson))], of = v => all.filter(p => hnOf(id, p) === v);
+  const nw = of(undefined), un = of(0), ok = of(1).length, run = nw.length ? nw : un, nx = run[0];
   const open = (l, i = 0) => { HNS = {id, l, i}; showHnOne(); };
-  const part = ks => { const l = all.filter(p => ks.includes(x.passages[p].lesson));
-    return `<div class="hnh">Bài ${ks[0]}–${ks[ks.length - 1]}<small>${l.length} bài đọc · ước chừng ${Math.round(l.reduce((a, p) => a + hnMin(x.passages[p]), 0) / 5) * 5} phút · đã nắm ${l.filter(p => hnOf(id, p) === 1).length}/${l.length}</small></div>
-      <div class="xrows">${ks.map(k => `<div class="xrow"><div class="lt"><b>${examName(id, k)}</b></div><div class="lc">${x.hn.map(r => r[0]).filter(p => x.passages[p].lesson === k).map(p => { const m = hnOf(id, p);
-        return off.has(p) ? `<button class="xb off" data-hn="${esc(p)}" title="${esc(x.passages[p].title)}">${psgTag(x.passages[p])}<small>${esc(off.get(p))}</small></button>` : `<button class="xb${m === 1 ? ' done' : m === 0 ? ' miss' : ''}" data-hn="${esc(p)}" title="${esc(x.passages[p].title)}">${psgTag(x.passages[p])}<small>${m === 1 ? '✓ đã nắm' : m === 0 ? 'chưa chắc' : 'chưa xem'}</small></button>`; }).join('')}</div></div>`).join('')}</div>`; };
+  const parts = Array.from({length: Math.ceil(les.length / HN_STEP)}, (_, i) => les.slice(i * HN_STEP, (i + 1) * HN_STEP));
+  if (!HNO || HNO.id !== id) HNO = {id, s: new Set()};
+  const cur = nx ? parts.findIndex(ks => ks.includes(P[nx].lesson)) : -1;
+  const row = (p, tag) => { const m = tag ? undefined : hnOf(id, p);
+    return `<button class="hnr${p === nx && !tag ? ' nx' : ''}" data-hn="${esc(p)}"><span class="hk" aria-hidden="true">${m === 1 ? '✓' : m === 0 ? '<i></i>' : ''}</span><span class="tt"><b lang="zh">${esc(P[p].title)}</b><small>${esc(P[p].viTitle || '')}</small></span><span class="no">${tag ? esc(tag) + ' · ' : m === 0 ? 'chưa chắc · ' : m === 1 ? '<span class="sr">đã nắm · </span>' : ''}${esc(p)}</span></button>`; };
+  const fold = (k, name, cnt, rows, on) => `<details class="hnf" data-k="${k}"${on ? ' open' : ''}><summary><b>${name}</b><span>${cnt}</span></summary>${rows}</details>`;
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">速记</span>${x.zh}</span><button class="btn" id="back">← Chọn bài</button></div>
-    <p class="hint" style="margin-top:0;font-size:14px;line-height:1.6">Lượt 1: đọc ý chính và từ khóa, tự trả lời câu hỏi rồi mới mở đáp án, xong đánh dấu “Đã nắm” hoặc “Chưa chắc”. Lượt 2: chỉ mở lại những bài chưa chắc. Ý chính, từ khóa và phần dễ nhầm là soạn thêm để ôn, sách không có; câu hỏi và đáp án là của sách.${off.size ? ` ${off.size} bài không thi (${[...new Set(off.values())].join(', ')}) không nằm trong lượt học, bấm vào vẫn xem được.` : ''}</p>
-    <div class="hnb">${nw.length ? `<button class="btn primary" id="hngo">${nw.length === all.length ? 'Bắt đầu' : 'Học tiếp'} (còn ${nw.length} bài)</button>` : ''}${un.length ? `<button class="btn${nw.length ? '' : ' primary'}" id="hnun">Ôn ${un.length} bài chưa chắc</button>` : ''}<span class="hint" style="margin:0;font-size:14px">Đã nắm ${of(1).length}/${all.length}</span></div>
-    <div style="${catVars(setVar(id))}">${Array.from({length: Math.ceil(les.length / HN_STEP)}, (_, i) => part(les.slice(i * HN_STEP, (i + 1) * HN_STEP))).join('')}</div>`;
+    <div class="hnp hnt" style="${catVars(setVar(id))}">${nx ? `<div><h3>${nw.length ? 'Bài tiếp theo' : 'Ôn bài chưa chắc'} · ${esc(nx)}</h3><h2 lang="zh">${esc(P[nx].title)}</h2><p>${esc(P[nx].viTitle || '')}</p></div>` : `<div><h3>Xong</h3><h2>Đã nắm cả ${all.length} bài</h2></div>`}
+      <div class="hnb">${nx ? `<button class="btn primary" id="hngo">${!nw.length ? 'Ôn ' + un.length + ' bài' : nw.length === all.length ? 'Bắt đầu' : 'Học tiếp'}</button>` : ''}${nw.length && un.length ? `<button class="btn" id="hnun">Ôn ${un.length} bài chưa chắc</button>` : ''}</div>
+      <div class="pg"><span class="bar"><i class="ok" style="width:${ok / all.length * 100}%"></i></span><span>Đã nắm ${ok}/${all.length}</span></div></div>
+    <div class="hnp hnl2">${parts.map((ks, i) => { const l = all.filter(p => ks.includes(P[p].lesson)); return fold(i, `Bài ${ks[0]}–${ks[ks.length - 1]}`, `${l.filter(p => hnOf(id, p) === 1).length}/${l.length}`, l.map(p => row(p)).join(''), i === cur || HNO.s.has(i)); }).join('')}
+      ${off.length ? fold('x', 'Không thi', off.length + ' bài', off.map(r => row(r[0], r[4])).join(''), HNO.s.has('x')) : ''}</div>
+    <p class="hint" style="font-size:14px;line-height:1.6">Ý chính, từ khóa và phần dễ nhầm là soạn thêm để ôn, sách không có. Câu hỏi và đáp án là của sách.</p>`;
   $('#back').onclick = () => showExams(id);
-  if ($('#hngo')) $('#hngo').onclick = () => open(nw);
+  if (nx) $('#hngo').onclick = () => open(run);
   if ($('#hnun')) $('#hnun').onclick = () => open(un);
-  app.querySelectorAll('[data-hn]').forEach(b => b.onclick = () => off.has(b.dataset.hn) ? open([b.dataset.hn]) : open(all, all.indexOf(b.dataset.hn)));
+  app.querySelectorAll('.hnf').forEach(d => d.ontoggle = () => { const k = d.dataset.k === 'x' ? 'x' : +d.dataset.k; if (d.open) HNO.s.add(k); else HNO.s.delete(k); });
+  app.querySelectorAll('[data-hn]').forEach(b => b.onclick = () => { const i = all.indexOf(b.dataset.hn); i < 0 ? open([b.dataset.hn]) : open(all, i); });
   window.scrollTo(0, 0);
 }
 function showHnOne(){
