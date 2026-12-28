@@ -2585,7 +2585,10 @@ async function mountBook(o, box, again){   // o.key: beside a question; otherwis
   else if (o.key) go(text && n > 1 && !BK.seen.has(o.pid) ? 'p' : 'q');   // a new reading starts at its passage
   BK.seen.add(o.pid); where(); bx.onscroll = where;
 }
-function passageHtml(o){ const p = passageOf(o); return p ? flMark(passageHtml0(o, p), p) : ''; }
+// sentences underlined in the book that a question refers to (画线句子), punctuation included as printed
+const UL_AT = {'read|51-3': ['心地坦白，不畏人言。', '不如意事常八九，可与人言无二三。', '往事免谈，', '不进则退。', '曲不离口', '不可全信，不可不信。']};
+const ulMark = (h, o, p) => { const R = (UL_AT[`${o.set}|${o.pid}`] || []).map(s => [p.text.indexOf(s), s.length]).filter(r => r[0] >= 0); return R.length ? h.replace(/class="([wx])" data-o="(\d+)"/g, (m, c, n) => R.some(([a, l]) => +n >= a && +n < a + l) ? `class="${c} ul" data-o="${n}"` : m) : h; };
+function passageHtml(o){ const p = passageOf(o); return p ? ulMark(flMark(passageHtml0(o, p), p), o, p) : ''; }
 function passageHtml0(o, p){
   if (p.kem) return kemHtml(o, p);
   if (!p.text) return o.lead ? `<div class="rlead">${esc(o.lead)}</div>` : '';   // part with no passage (HSK6 病句 / 选词填空)
