@@ -1287,15 +1287,18 @@ function showChengyu(id){
 /* ---- 速记 · Học nhanh (anh 2026-12-28): one page per passage of a reading book: main idea, key words, the book's questions with hidden answers (set.hn, tools/hocnhanh/).
    The learner marks each passage: st.res['!q:<set>:<pid>'] = {k: 1 known / 0 not sure, t}; synced like a result, never counted as a question ---- */
 // Ưu tiên 1 goes by question type, not by passage (anh 2026-12-28): a passage that also has other questions keeps a mark per type, '!q:<set>:<pid>:<type>'; the later of that and the passage's own mark counts
-const hnKey = (id, pid, ty) => `!q:${id}:${pid}${ty && ITEMS.some(o => o.set === id && o.pid === pid && !hnDrop(o) && !hnTy(id, ty)[3](o)) ? ':' + ty : ''}`;
+const hnKey = (id, pid, ty) => `!q:${id}:${pid}${ty && ITEMS.some(o => o.set === id && o.pid === pid && !hnDrop(o) && !hnTy(id, ty)[3](o)) ? ':' + ty.replace(/\d$/, '') : ''}`;
 const hnOf = (id, pid, ty) => { const b = st.res[hnKey(id, pid)], a = ty && st.res[hnKey(id, pid, ty)]; return ((a && (!b || a.t >= b.t) ? a : b) || {}).k; };
 const HN_STEP = 5;   // lessons per stretch
 // xl6: a stretch is one test, passages have no printed title (the Vietnamese one stands in) and are named by their questions; only 71–100 are in the exam (anh 2026-12-28)
 const hnLes = (id, pid) => id === 'xl6' ? +pid.split('-')[0] : setInfo(id).passages[pid].lesson, hnU = id => id === 'xl6' ? 'đoạn' : 'bài';
 const hnNo = (id, pid) => id === 'xl6' ? 'câu ' + pid.split('-').slice(1).join('–') : pid, hnAt = (id, pid) => id === 'xl6' ? `Đề ${hnLes(id, pid)}, ${hnNo(id, pid)}` : pid;
 const hnH2 = p => p.title ? `<h2 lang="zh">${esc(p.title)}</h2><p>${esc(p.viTitle || '')}</p>` : `<h2 class="vi">${esc(p.viTitle || '')}</h2>`;
-// question types likely to be in the exam (anh 2026-12-28): marked on the rows and gathered in a card of their own
-const HN_TY = {read: [['tf', 'Đúng / sai', 'Đúng / sai', o => o.kind === 'tf'], ['cz', 'Đoạn đục lỗ, chọn ABCD', 'Đục lỗ ABCD', o => o.kind === 'choice' && o.lead === '完形填空'], ['fi', 'Điền từ', 'Điền từ', o => o.kind === 'fill']]};
+// question types likely to be in the exam (anh 2026-12-28): marked on the rows and gathered in a card of their own (Ưu tiên 1);
+// the other multiple-choice questions: Ưu tiên 2, by the length of the passage as shown under it. [key (a digit at the end is not part of the mark's key), name, short name, test, priority]
+const hnMc = (a, b) => o => { if (o.kind !== 'choice' || o.lead === '完形填空') return false; const n = zsOf(setInfo(o.set).passages[o.pid]); return n >= a && n < b; };
+const HN_TY = {read: [['tf', 'Đúng / sai', 'Đúng / sai', o => o.kind === 'tf'], ['cz', 'Đoạn đục lỗ, chọn ABCD', 'Đục lỗ ABCD', o => o.kind === 'choice' && o.lead === '完形填空'], ['fi', 'Điền từ', 'Điền từ', o => o.kind === 'fill'],
+  ['mc1', 'Đoạn ngắn, dưới 300 chữ', 'Đọc hiểu ABCD', hnMc(0, 300), 2], ['mc2', 'Đoạn vừa, 300–499 chữ', 'Đọc hiểu ABCD', hnMc(300, 500), 2], ['mc3', 'Đoạn dài, từ 500 chữ', 'Đọc hiểu ABCD', hnMc(500, 1e9), 2]]};
 const hnTy = (id, k) => (HN_TY[id] || []).find(y => y[0] === k);   // opened from a type: only the questions of that type (anh 2026-12-28)
 let HNS = null, HNO = null;   // passages being gone through: {id, l: [pid…], i, ty: question type or undefined}; stretches the learner left open: {id, s: Set}
 function showHn(id){   // the next passage on top, the stretches folded below (anh 2026-12-28: "Kiểu C")
@@ -1306,16 +1309,16 @@ function showHn(id){   // the next passage on top, the stretches folded below (a
   const open = (l, i = 0, ty) => { HNS = {id, l, i, ty}; showHnOne(); };
   const parts = Array.from({length: Math.ceil(les.length / step)}, (_, i) => les.slice(i * step, (i + 1) * step));
   if (!HNO || HNO.id !== id) HNO = {id, s: new Set()};
-  const tys = (HN_TY[id] || []).map(([k, name, lb, f]) => { const n = {}; ITEMS.forEach(o => { if (o.set === id && f(o) && !hnDrop(o)) n[o.pid] = (n[o.pid] || 0) + 1; }); const l = all.filter(p => n[p]); return {k, name, lb, l, n, q: l.reduce((s, p) => s + n[p], 0)}; });
+  const tys = (HN_TY[id] || []).map(([k, name, lb, f, pr = 1]) => { const n = {}; ITEMS.forEach(o => { if (o.set === id && f(o) && !hnDrop(o)) n[o.pid] = (n[o.pid] || 0) + 1; }); const l = all.filter(p => n[p]); return {k, name, lb, pr, l, n, q: l.reduce((s, p) => s + n[p], 0)}; });
   const cnt = (l, k) => `${l.filter(p => hnOf(id, p, k) === 1).length}/${l.length}`;
   const row = (p, tag, inTy) => { const m = tag ? undefined : hnOf(id, p, inTy && inTy.k);
-    return `<button class="hnr${p === nx && !tag ? ' nx' : ''}" data-hn="${esc(p)}"><span class="hk" aria-hidden="true">${m === 1 ? '✓' : m === 0 ? '<i></i>' : ''}</span><span class="tt">${P[p].title ? `<b lang="zh">${esc(P[p].title)}</b><small>${esc(P[p].viTitle || '')}</small>` : `<b class="vi">${esc(P[p].viTitle || '')}</b>`}</span><span class="no">${inTy ? inTy.n[p] + ' câu · ' : tag ? '' : (y => y && `<span class="ty">${y}</span>`)(tys.filter(y => y.l.includes(p)).map(y => y.lb).join(', '))}${tag ? esc(tag) + ' · ' : m === 0 ? 'chưa chắc · ' : m === 1 ? '<span class="sr">đã nắm · </span>' : ''}${esc(tag ? hnAt(id, p) : hnNo(id, p))}</span></button>`; };
+    return `<button class="hnr${p === nx && !tag ? ' nx' : ''}" data-hn="${esc(p)}"><span class="hk" aria-hidden="true">${m === 1 ? '✓' : m === 0 ? '<i></i>' : ''}</span><span class="tt">${P[p].title ? `<b lang="zh">${esc(P[p].title)}</b><small>${esc(P[p].viTitle || '')}</small>` : `<b class="vi">${esc(P[p].viTitle || '')}</b>`}</span><span class="no">${inTy ? inTy.n[p] + ' câu · ' : tag ? '' : (y => y && `<span class="ty">${y}</span>`)(tys.filter(y => y.pr === 1 && y.l.includes(p)).map(y => y.lb).join(', '))}${tag ? esc(tag) + ' · ' : m === 0 ? 'chưa chắc · ' : m === 1 ? '<span class="sr">đã nắm · </span>' : ''}${esc(tag ? hnAt(id, p) : hnNo(id, p))}</span></button>`; };
   const fold = (k, name, n, rows, on) => `<details class="hnf" data-k="${k}"${on ? ' open' : ''}><summary><b>${name}</b><span>${n}</span></summary>${rows}</details>`;
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">速记</span>${x.zh}</span><button class="btn" id="back">← Chọn ${id === 'xl6' ? 'đề' : 'bài'}</button></div>
     <div class="hnp hnt" style="${catVars(setVar(id))}">${nx ? `<div><h3>${nw.length ? (u === 'bài' ? 'Bài' : 'Đoạn') + ' tiếp theo' : `Ôn ${u} chưa chắc`} · ${esc(hnAt(id, nx))}</h3>${hnH2(P[nx])}</div>` : `<div><h3>Xong</h3><h2>Đã nắm cả ${all.length} ${u}</h2></div>`}
       <div class="hnb">${nx ? `<button class="btn primary" id="hngo">${!nw.length ? 'Ôn ' + un.length + ' ' + u : nw.length === all.length ? 'Bắt đầu' : 'Học tiếp'}</button>` : ''}${nw.length && un.length ? `<button class="btn" id="hnun">Ôn ${un.length} ${u} chưa chắc</button>` : ''}</div>
       <div class="pg"><span class="bar"><i class="ok" style="width:${ok / all.length * 100}%"></i></span><span>Đã nắm ${ok}/${all.length}</span></div></div>
-    ${tys.length ? `<div class="hnp hnl2" style="${catVars(setVar(id))}"><h3 class="hnty">Ưu tiên 1 · ${tys.reduce((s, y) => s + y.q, 0)} câu</h3>${tys.map(y => fold(y.k, y.name, `${y.q} câu · ${cnt(y.l, y.k)}`, y.l.map(p => row(p, '', y)).join(''), HNO.s.has(y.k))).join('')}</div>` : ''}
+    ${[1, 2].map(pr => [pr, tys.filter(y => y.pr === pr)]).filter(g => g[1].length).map(([pr, g]) => `<div class="hnp hnl2" style="${catVars(setVar(id))}"><h3 class="hnty">Ưu tiên ${pr} · ${pr === 2 ? 'Đọc hiểu chọn ABCD · ' : ''}${g.reduce((s, y) => s + y.q, 0)} câu</h3>${g.map(y => fold(y.k, y.name, `${y.q} câu · ${cnt(y.l, y.k)}`, y.l.map(p => row(p, '', y)).join(''), HNO.s.has(y.k))).join('')}</div>`).join('')}
     <div class="hnp hnl2">${parts.map((ks, i) => { const l = all.filter(p => ks.includes(hnLes(id, p))); return fold(i, step === 1 ? `Đề ${ks[0]}` : `Bài ${ks[0]}–${ks[ks.length - 1]}`, cnt(l), l.map(p => row(p)).join(''), HNO.s.has(i)); }).join('')}
       ${off.length ? fold('x', 'Không thi', off.length + ' ' + u, off.map(r => row(r[0], r[4])).join(''), HNO.s.has('x')) : ''}</div>
     <p class="hint" style="font-size:14px;line-height:1.6">Ý chính, từ khóa và phần dễ nhầm là soạn thêm để ôn, sách không có. Câu hỏi${id === 'xl6' ? ', đáp án và 答案说明' : ' và đáp án'} là của sách.${id === 'xl6' ? ' Phạm vi: câu 71–100 của mỗi đề.' : ''}</p>`;
@@ -1344,7 +1347,7 @@ function showHnOne(){
       <section><h3>Từ khóa</h3><div class="hnw">${words.map(([w, py, v]) => `<div><b lang="zh">${esc(w)}</b><i>${esc(py)}</i><span>${esc(v)}</span></div>`).join('')}</div></section>
       ${note ? `<section><h3>Dễ nhầm, cần nhớ</h3><p class="n">${esc(note)}</p></section>` : ''}</div>
     <div class="bkx">${passageHtml({set: id, pid, hn: true}).replace(' open data-pid', ' data-pid')}</div>
-    <div class="hnp" style="${catVars(setVar(id))}"><h3>Câu hỏi trong sách${yt ? ' · ' + yt[1] : ''} <button class="glk" id="hnall" type="button" style="margin-left:10px">Hiện hết đáp án</button></h3>${qs.map(q).join('')}</div>
+    <div class="hnp" style="${catVars(setVar(id))}"><h3>Câu hỏi trong sách${yt ? ' · ' + (yt[4] === 2 ? yt[2] : yt[1]) : ''} <button class="glk" id="hnall" type="button" style="margin-left:10px">Hiện hết đáp án</button></h3>${qs.map(q).join('')}</div>
     <div class="hnb"><button class="btn" id="hnp"${i ? '' : ' disabled'}>← ${hnU(id) === 'bài' ? 'Bài' : 'Đoạn'} trước</button><button class="btn" id="hndo">Làm có chấm điểm (${qs.length} câu)</button><span class="sp"></span><button class="btn" data-m="0"${m === 0 ? ' aria-pressed="true"' : ''}>Chưa chắc</button><button class="btn primary" data-m="1">Đã nắm${i < l.length - 1 ? ` → ${hnU(id)} sau` : ''}</button></div>`;
   const show = (d, on) => { d.classList.toggle('on', on); d.querySelector('.r').hidden = !on; d.querySelector('.glk').textContent = on ? 'Ẩn đáp án' : 'Hiện đáp án'; }, qd = [...app.querySelectorAll('.hnq')];
   const all = () => { $('#hnall').textContent = qd.every(d => d.classList.contains('on')) ? 'Ẩn hết đáp án' : 'Hiện hết đáp án'; };
@@ -2504,10 +2507,15 @@ function unitsHtml(p, gl, U, pn){
 }
 // anh 2026-12-25: length of the passage at its end, set read only (counted here, not printed in the book): Chinese characters and punctuation 1 each, a number / Latin word 1; source line, blanks and blank numbers left out
 const CNT_ZS = new Set(['read']);
-function zsHtml(set, p){
-  if (!CNT_ZS.has(set)) return '';
+const ZS_N = new Map();   // passage -> its length
+function zsOf(p){
+  if (ZS_N.has(p)) return ZS_N.get(p);
   const L = p.text.split('\n').filter(l => l.trim() && !l.startsWith('@img ')); if (L.length > 1 && /^（(?![一二三四五六七八九十\d]+）).*）$|^注：/.test(L[L.length - 1])) L.pop();
   const n = (L.join('\n').replace(/（\d+）|＿+|\|/g, ' ').match(/[㐀-鿿]|[\u2014\u2018-\u201d\u2026\u3001-\u301f\uff01-\uff0f\uff1a-\uff20\u00b7]|[A-Za-z\d\u00c0-\u024f][A-Za-z\d\u00c0-\u024f.,:'%′″\/-]*/g) || []).length;
+  ZS_N.set(p, n); return n;
+}
+function zsHtml(set, p){
+  const n = CNT_ZS.has(set) ? zsOf(p) : 0;
   return n ? `<p class="src zs" title="Số chữ của bài, tính cả dấu câu">（${n}字）</p>` : '';
 }
 const psgTag = p => p.tg || ('阅读' + (p.n || ''));   // xl6: parts without a passage carry their own tag (第一部分…)
