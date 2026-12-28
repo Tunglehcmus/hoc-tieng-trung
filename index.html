@@ -470,8 +470,8 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--paper)}
 .hnp.hnl2{padding:4px 22px} .hnf+.hnf{border-top:1px solid var(--line)} .hnf>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 0;font-size:17px} .hnf>summary::-webkit-details-marker{display:none} .hnf>summary b{flex:1;font-weight:700} .hnf>summary span{color:var(--muted);font-weight:600;font-size:15px} .hnf>summary::after{content:'›';font-size:22px;line-height:1;color:var(--muted);transition:transform .15s} .hnf[open]>summary::after{transform:rotate(90deg)}
 .hnr{width:100%;display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 4px;color:inherit;cursor:pointer} .hnr:last-child{margin-bottom:8px} .hnr:hover{background:var(--bg)} .hnr .hk{color:var(--ok);font-weight:800;text-align:center} .hnr .hk i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid color-mix(in srgb,var(--warn) 62%,var(--muted))}
 .hnr .tt b{font:700 19px/1.45 var(--zh);margin-right:12px} .hnr .tt small{font-size:15px;color:var(--muted)} .hnr .no{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap} .hnr.nx{background:var(--bg)} .hnr .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.hnr .ty{color:var(--ok)} .hnr .ty::after{content:' · ';color:var(--muted)} .hnty{padding:14px 0 2px;margin:0}
-@media (max-width:600px){.hnr .no{text-align:right} .hnr .ty{display:block} .hnr .ty::after{content:none} .hnp.hnt{grid-template-columns:minmax(0,1fr);padding-bottom:14px} .hnt .hnb{margin-top:10px} .hnp.hnl2{padding:2px 16px} .hnr .tt small{display:block}}
+.hnty{padding:14px 0 2px;margin:0}
+@media (max-width:600px){.hnp.hnt{grid-template-columns:minmax(0,1fr);padding-bottom:14px} .hnt .hnb{margin-top:10px} .hnp.hnl2{padding:2px 16px} .hnr .tt small{display:block}}
 .hnp{background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:18px 22px 6px;margin-bottom:14px} .hnp h2{margin:0;color:var(--ink);font:700 25px/1.4 var(--zh)} .hnp h2+p{margin:2px 0 0;color:var(--muted);font-weight:600}
 .hnp section{border-top:1px solid var(--line);margin-top:14px;padding:13px 0 12px} .hnp h3{margin:0 0 6px;font:700 15px var(--ui);color:var(--cc,var(--muted))} .hnp .y{margin:0;font-size:17.5px;line-height:1.65;font-weight:600} .hnp .n{margin:0;font-size:16px;line-height:1.65}
 .hnw{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 24px} .hnw b{font:700 19px/1.4 var(--zh)} .hnw i{font:600 14px var(--ui);color:var(--cc,var(--muted));margin-left:7px} .hnw span{display:block;font-size:15px;line-height:1.45}
@@ -1294,43 +1294,46 @@ const HN_STEP = 5;   // lessons per stretch
 const hnLes = (id, pid) => id === 'xl6' ? +pid.split('-')[0] : setInfo(id).passages[pid].lesson, hnU = id => id === 'xl6' ? 'đoạn' : 'bài';
 const hnNo = (id, pid) => id === 'xl6' ? 'câu ' + pid.split('-').slice(1).join('–') : pid, hnAt = (id, pid) => id === 'xl6' ? `Đề ${hnLes(id, pid)}, ${hnNo(id, pid)}` : pid;
 const hnH2 = p => p.title ? `<h2 lang="zh">${esc(p.title)}</h2><p>${esc(p.viTitle || '')}</p>` : `<h2 class="vi">${esc(p.viTitle || '')}</h2>`;
-// question types likely to be in the exam (anh 2026-12-28): marked on the rows and gathered in a card of their own (Ưu tiên 1);
-// the other multiple-choice questions: Ưu tiên 2, by the length of the passage as shown under it. [key (a digit at the end is not part of the mark's key), name, short name, test, priority]
+// a set listed here goes by question type instead of by lesson (anh 2026-12-28). Ưu tiên 1: types likely to be in the exam; 2: the other multiple-choice questions, by the length of the passage as shown under it;
+// 3: open questions, by lesson. Every question is in exactly one list. [key (a digit at the end is not part of the mark's key), name, short name, test, priority]
 const hnMc = (a, b) => o => { if (o.kind !== 'choice' || o.lead === '完形填空') return false; const n = zsOf(setInfo(o.set).passages[o.pid]); return n >= a && n < b; };
+const hnOp = (a, b) => o => { const n = setInfo(o.set).passages[o.pid].lesson; return o.kind === 'open' && n >= a && n <= b; }, HN_PR = {2: 'Đọc hiểu chọn ABCD · ', 3: 'Trả lời câu hỏi · '};
 const HN_TY = {read: [['tf', 'Đúng / sai', 'Đúng / sai', o => o.kind === 'tf'], ['cz', 'Đoạn đục lỗ, chọn ABCD', 'Đục lỗ ABCD', o => o.kind === 'choice' && o.lead === '完形填空'], ['fi', 'Điền từ', 'Điền từ', o => o.kind === 'fill'],
-  ['mc1', 'Đoạn ngắn, dưới 300 chữ', 'Đọc hiểu ABCD', hnMc(0, 300), 2], ['mc2', 'Đoạn vừa, 300–499 chữ', 'Đọc hiểu ABCD', hnMc(300, 500), 2], ['mc3', 'Đoạn dài, từ 500 chữ', 'Đọc hiểu ABCD', hnMc(500, 1e9), 2]]};
+  ['mc1', 'Đoạn ngắn, dưới 300 chữ', 'Đọc hiểu ABCD', hnMc(0, 300), 2], ['mc2', 'Đoạn vừa, 300–499 chữ', 'Đọc hiểu ABCD', hnMc(300, 500), 2], ['mc3', 'Đoạn dài, từ 500 chữ', 'Đọc hiểu ABCD', hnMc(500, 1e9), 2],
+  ['op1', 'Bài 31–40', 'Trả lời câu hỏi', hnOp(31, 40), 3], ['op2', 'Bài 41–50', 'Trả lời câu hỏi', hnOp(41, 50), 3], ['op3', 'Bài 51–60', 'Trả lời câu hỏi', hnOp(51, 60), 3]]};
 const hnTy = (id, k) => (HN_TY[id] || []).find(y => y[0] === k);   // opened from a type: only the questions of that type (anh 2026-12-28)
-let HNS = null, HNO = null;   // passages being gone through: {id, l: [pid…], i, ty: question type or undefined}; stretches the learner left open: {id, s: Set}
+let HNS = null, HNO = null;   // passages being gone through: {id, l: [pid…], i, ty: [question type or undefined…]}; stretches the learner left open: {id, s: Set}
 function showHn(id){   // the next passage on top, the stretches folded below (anh 2026-12-28: "Kiểu C")
   if (!need([id], () => showHn(id))) return;
   leaveQ(); S = null;
-  const x = setInfo(id), P = x.passages, all = x.hn.filter(r => !r[4]).map(r => r[0]), off = x.hn.filter(r => r[4]), les = [...new Set(x.hn.map(r => hnLes(id, r[0])))], step = id === 'xl6' ? 1 : HN_STEP, u = hnU(id), of = v => all.filter(p => hnOf(id, p) === v);
-  const nw = of(undefined), un = of(0), ok = of(1).length, run = nw.length ? nw : un, nx = run[0];
-  const open = (l, i = 0, ty) => { HNS = {id, l, i, ty}; showHnOne(); };
+  const x = setInfo(id), P = x.passages, all = x.hn.filter(r => !r[4]).map(r => r[0]), off = x.hn.filter(r => r[4]), les = [...new Set(x.hn.map(r => hnLes(id, r[0])))], step = id === 'xl6' ? 1 : HN_STEP, u = hnU(id);
+  const tys = (HN_TY[id] || []).map(([k, name, , f, pr = 1]) => { const n = {}; ITEMS.forEach(o => { if (o.set === id && f(o) && !hnDrop(o)) n[o.pid] = (n[o.pid] || 0) + 1; }); const l = all.filter(p => n[p]); return {k, name, pr, l, n, q: l.reduce((s, p) => s + n[p], 0)}; });
+  const ent = tys.length ? tys.flatMap(y => y.l.map(p => ({p, k: y.k, n: y.n[p]}))) : all.map(p => ({p, n: 1})), of = v => ent.filter(e => hnOf(id, e.p, e.k) === v), sum = l => l.reduce((s, e) => s + e.n, 0), tot = sum(ent);   // one entry = a passage with its questions of one type
+  const nw = of(undefined), un = of(0), ok = sum(of(1)), run = nw.length ? nw : un, nx = run[0];
+  const open = (l, i = 0) => { HNS = {id, l: l.map(e => e.p), i, ty: l.map(e => e.k)}; showHnOne(); };
   const parts = Array.from({length: Math.ceil(les.length / step)}, (_, i) => les.slice(i * step, (i + 1) * step));
   if (!HNO || HNO.id !== id) HNO = {id, s: new Set()};
-  const tys = (HN_TY[id] || []).map(([k, name, lb, f, pr = 1]) => { const n = {}; ITEMS.forEach(o => { if (o.set === id && f(o) && !hnDrop(o)) n[o.pid] = (n[o.pid] || 0) + 1; }); const l = all.filter(p => n[p]); return {k, name, lb, pr, l, n, q: l.reduce((s, p) => s + n[p], 0)}; });
   const cnt = (l, k) => `${l.filter(p => hnOf(id, p, k) === 1).length}/${l.length}`;
   const row = (p, tag, inTy) => { const m = tag ? undefined : hnOf(id, p, inTy && inTy.k);
-    return `<button class="hnr${p === nx && !tag ? ' nx' : ''}" data-hn="${esc(p)}"><span class="hk" aria-hidden="true">${m === 1 ? '✓' : m === 0 ? '<i></i>' : ''}</span><span class="tt">${P[p].title ? `<b lang="zh">${esc(P[p].title)}</b><small>${esc(P[p].viTitle || '')}</small>` : `<b class="vi">${esc(P[p].viTitle || '')}</b>`}</span><span class="no">${inTy ? inTy.n[p] + ' câu · ' : tag ? '' : (y => y && `<span class="ty">${y}</span>`)(tys.filter(y => y.pr === 1 && y.l.includes(p)).map(y => y.lb).join(', '))}${tag ? esc(tag) + ' · ' : m === 0 ? 'chưa chắc · ' : m === 1 ? '<span class="sr">đã nắm · </span>' : ''}${esc(tag ? hnAt(id, p) : hnNo(id, p))}</span></button>`; };
+    return `<button class="hnr${nx && p === nx.p && !tag && nx.k === (inTy && inTy.k) ? ' nx' : ''}" data-hn="${esc(p)}"><span class="hk" aria-hidden="true">${m === 1 ? '✓' : m === 0 ? '<i></i>' : ''}</span><span class="tt">${P[p].title ? `<b lang="zh">${esc(P[p].title)}</b><small>${esc(P[p].viTitle || '')}</small>` : `<b class="vi">${esc(P[p].viTitle || '')}</b>`}</span><span class="no">${inTy ? inTy.n[p] + ' câu · ' : ''}${tag ? esc(tag) + ' · ' : m === 0 ? 'chưa chắc · ' : m === 1 ? '<span class="sr">đã nắm · </span>' : ''}${esc(tag ? hnAt(id, p) : hnNo(id, p))}</span></button>`; };
   const fold = (k, name, n, rows, on) => `<details class="hnf" data-k="${k}"${on ? ' open' : ''}><summary><b>${name}</b><span>${n}</span></summary>${rows}</details>`;
   app.innerHTML = `<div class="toolbar"><span class="title" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">速记</span>${x.zh}</span><button class="btn" id="back">← Chọn ${id === 'xl6' ? 'đề' : 'bài'}</button></div>
-    <div class="hnp hnt" style="${catVars(setVar(id))}">${nx ? `<div><h3>${nw.length ? (u === 'bài' ? 'Bài' : 'Đoạn') + ' tiếp theo' : `Ôn ${u} chưa chắc`} · ${esc(hnAt(id, nx))}</h3>${hnH2(P[nx])}</div>` : `<div><h3>Xong</h3><h2>Đã nắm cả ${all.length} ${u}</h2></div>`}
-      <div class="hnb">${nx ? `<button class="btn primary" id="hngo">${!nw.length ? 'Ôn ' + un.length + ' ' + u : nw.length === all.length ? 'Bắt đầu' : 'Học tiếp'}</button>` : ''}${nw.length && un.length ? `<button class="btn" id="hnun">Ôn ${un.length} ${u} chưa chắc</button>` : ''}</div>
-      <div class="pg"><span class="bar"><i class="ok" style="width:${ok / all.length * 100}%"></i></span><span>Đã nắm ${ok}/${all.length}</span></div></div>
-    ${[1, 2].map(pr => [pr, tys.filter(y => y.pr === pr)]).filter(g => g[1].length).map(([pr, g]) => `<div class="hnp hnl2" style="${catVars(setVar(id))}"><h3 class="hnty">Ưu tiên ${pr} · ${pr === 2 ? 'Đọc hiểu chọn ABCD · ' : ''}${g.reduce((s, y) => s + y.q, 0)} câu</h3>${g.map(y => fold(y.k, y.name, `${y.q} câu · ${cnt(y.l, y.k)}`, y.l.map(p => row(p, '', y)).join(''), HNO.s.has(y.k))).join('')}</div>`).join('')}
-    <div class="hnp hnl2">${parts.map((ks, i) => { const l = all.filter(p => ks.includes(hnLes(id, p))); return fold(i, step === 1 ? `Đề ${ks[0]}` : `Bài ${ks[0]}–${ks[ks.length - 1]}`, cnt(l), l.map(p => row(p)).join(''), HNO.s.has(i)); }).join('')}
+    <div class="hnp hnt" style="${catVars(setVar(id))}">${nx ? `<div><h3>${nw.length ? (u === 'bài' ? 'Bài' : 'Đoạn') + ' tiếp theo' : `Ôn ${u} chưa chắc`} · ${nx.k ? hnTy(id, nx.k)[2] + ' · ' : ''}${esc(hnAt(id, nx.p))}</h3>${hnH2(P[nx.p])}</div>` : `<div><h3>Xong</h3><h2>Đã nắm cả ${tot} ${tys.length ? 'câu' : u}</h2></div>`}
+      <div class="hnb">${nx ? `<button class="btn primary" id="hngo">${!nw.length ? 'Ôn ' + un.length + ' ' + u : nw.length === ent.length ? 'Bắt đầu' : 'Học tiếp'}</button>` : ''}${nw.length && un.length ? `<button class="btn" id="hnun">Ôn ${un.length} ${u} chưa chắc</button>` : ''}</div>
+      <div class="pg"><span class="bar"><i class="ok" style="width:${ok / tot * 100}%"></i></span><span>Đã nắm ${ok}/${tot}${tys.length ? ' câu' : ''}</span></div></div>
+    ${[1, 2, 3].map(pr => [pr, tys.filter(y => y.pr === pr)]).filter(g => g[1].length).map(([pr, g]) => `<div class="hnp hnl2" style="${catVars(setVar(id))}"><h3 class="hnty">Ưu tiên ${pr} · ${HN_PR[pr] || ''}${g.reduce((s, y) => s + y.q, 0)} câu</h3>${g.map(y => fold(y.k, y.name, `${y.q} câu · ${cnt(y.l, y.k)}`, y.l.map(p => row(p, '', y)).join(''), HNO.s.has(y.k))).join('')}</div>`).join('')}
+    <div class="hnp hnl2">${(tys.length ? [] : parts).map((ks, i) => { const l = all.filter(p => ks.includes(hnLes(id, p))); return fold(i, step === 1 ? `Đề ${ks[0]}` : `Bài ${ks[0]}–${ks[ks.length - 1]}`, cnt(l), l.map(p => row(p)).join(''), HNO.s.has(i)); }).join('')}
       ${off.length ? fold('x', 'Không thi', off.length + ' ' + u, off.map(r => row(r[0], r[4])).join(''), HNO.s.has('x')) : ''}</div>
     <p class="hint" style="font-size:14px;line-height:1.6">Ý chính, từ khóa và phần dễ nhầm là soạn thêm để ôn, sách không có. Câu hỏi${id === 'xl6' ? ', đáp án và 答案说明' : ' và đáp án'} là của sách.${id === 'xl6' ? ' Phạm vi: câu 71–100 của mỗi đề.' : ''}</p>`;
   $('#back').onclick = () => showExams(id);
   if (nx) $('#hngo').onclick = () => open(run);
   if ($('#hnun')) $('#hnun').onclick = () => open(un);
   app.querySelectorAll('.hnf').forEach(d => d.ontoggle = () => { const k = isNaN(d.dataset.k) ? d.dataset.k : +d.dataset.k; if (d.open) HNO.s.add(k); else HNO.s.delete(k); });
-  app.querySelectorAll('[data-hn]').forEach(b => b.onclick = () => { const y = tys.find(y => y.k === b.closest('.hnf').dataset.k), l = y ? y.l : all, i = l.indexOf(b.dataset.hn); i < 0 ? open([b.dataset.hn]) : open(l, i, y && y.k); });
+  app.querySelectorAll('[data-hn]').forEach(b => b.onclick = () => { const y = tys.find(y => y.k === b.closest('.hnf').dataset.k), l = y ? ent.filter(e => e.k === y.k) : ent, i = b.closest('.hnf').dataset.k === 'x' ? -1 : l.findIndex(e => e.p === b.dataset.hn); i < 0 ? open([{p: b.dataset.hn}]) : open(l, i); });
   window.scrollTo(0, 0);
 }
 function showHnOne(){
-  const {id, l, i, ty} = HNS, yt = hnTy(id, ty); if (!need([id], showHnOne)) return;
+  const {id, l, i} = HNS, ty = (HNS.ty || [])[i], yt = hnTy(id, ty); if (!need([id], showHnOne)) return;
   leaveQ(); S = null;
   const x = setInfo(id), pid = l[i], [, idea, words, note] = x.hn.find(r => r[0] === pid), p = x.passages[pid], qs = ITEMS.filter(o => o.set === id && o.pid === pid && !hnDrop(o) && (!yt || yt[3](o))), m = hnOf(id, pid, ty);
   const sh = qs.length > 1 && qs[0].options && qs.every(o => JSON.stringify(o.options) === JSON.stringify(qs[0].options)) && qs[0].kind !== 'tf' && !/^√/.test(qs[0].options.A || '');   // 选句填空: one bank for all blanks, shown once
@@ -1347,7 +1350,7 @@ function showHnOne(){
       <section><h3>Từ khóa</h3><div class="hnw">${words.map(([w, py, v]) => `<div><b lang="zh">${esc(w)}</b><i>${esc(py)}</i><span>${esc(v)}</span></div>`).join('')}</div></section>
       ${note ? `<section><h3>Dễ nhầm, cần nhớ</h3><p class="n">${esc(note)}</p></section>` : ''}</div>
     <div class="bkx">${passageHtml({set: id, pid, hn: true}).replace(' open data-pid', ' data-pid')}</div>
-    <div class="hnp" style="${catVars(setVar(id))}"><h3>Câu hỏi trong sách${yt ? ' · ' + (yt[4] === 2 ? yt[2] : yt[1]) : ''} <button class="glk" id="hnall" type="button" style="margin-left:10px">Hiện hết đáp án</button></h3>${qs.map(q).join('')}</div>
+    <div class="hnp" style="${catVars(setVar(id))}"><h3>Câu hỏi trong sách${yt ? ' · ' + yt[2] : ''} <button class="glk" id="hnall" type="button" style="margin-left:10px">Hiện hết đáp án</button></h3>${qs.map(q).join('')}</div>
     <div class="hnb"><button class="btn" id="hnp"${i ? '' : ' disabled'}>← ${hnU(id) === 'bài' ? 'Bài' : 'Đoạn'} trước</button><button class="btn" id="hndo">Làm có chấm điểm (${qs.length} câu)</button><span class="sp"></span><button class="btn" data-m="0"${m === 0 ? ' aria-pressed="true"' : ''}>Chưa chắc</button><button class="btn primary" data-m="1">Đã nắm${i < l.length - 1 ? ` → ${hnU(id)} sau` : ''}</button></div>`;
   const show = (d, on) => { d.classList.toggle('on', on); d.querySelector('.r').hidden = !on; d.querySelector('.glk').textContent = on ? 'Ẩn đáp án' : 'Hiện đáp án'; }, qd = [...app.querySelectorAll('.hnq')];
   const all = () => { $('#hnall').textContent = qd.every(d => d.classList.contains('on')) ? 'Ẩn hết đáp án' : 'Hiện hết đáp án'; };
