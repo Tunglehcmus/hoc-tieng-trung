@@ -1296,7 +1296,6 @@ function showHn(id){   // the next passage on top, the stretches folded below (a
   const open = (l, i = 0) => { HNS = {id, l, i}; showHnOne(); };
   const parts = Array.from({length: Math.ceil(les.length / HN_STEP)}, (_, i) => les.slice(i * HN_STEP, (i + 1) * HN_STEP));
   if (!HNO || HNO.id !== id) HNO = {id, s: new Set()};
-  const cur = nx ? parts.findIndex(ks => ks.includes(P[nx].lesson)) : -1;
   const row = (p, tag) => { const m = tag ? undefined : hnOf(id, p);
     return `<button class="hnr${p === nx && !tag ? ' nx' : ''}" data-hn="${esc(p)}"><span class="hk" aria-hidden="true">${m === 1 ? '✓' : m === 0 ? '<i></i>' : ''}</span><span class="tt"><b lang="zh">${esc(P[p].title)}</b><small>${esc(P[p].viTitle || '')}</small></span><span class="no">${tag ? esc(tag) + ' · ' : m === 0 ? 'chưa chắc · ' : m === 1 ? '<span class="sr">đã nắm · </span>' : ''}${esc(p)}</span></button>`; };
   const fold = (k, name, cnt, rows, on) => `<details class="hnf" data-k="${k}"${on ? ' open' : ''}><summary><b>${name}</b><span>${cnt}</span></summary>${rows}</details>`;
@@ -1304,7 +1303,7 @@ function showHn(id){   // the next passage on top, the stretches folded below (a
     <div class="hnp hnt" style="${catVars(setVar(id))}">${nx ? `<div><h3>${nw.length ? 'Bài tiếp theo' : 'Ôn bài chưa chắc'} · ${esc(nx)}</h3><h2 lang="zh">${esc(P[nx].title)}</h2><p>${esc(P[nx].viTitle || '')}</p></div>` : `<div><h3>Xong</h3><h2>Đã nắm cả ${all.length} bài</h2></div>`}
       <div class="hnb">${nx ? `<button class="btn primary" id="hngo">${!nw.length ? 'Ôn ' + un.length + ' bài' : nw.length === all.length ? 'Bắt đầu' : 'Học tiếp'}</button>` : ''}${nw.length && un.length ? `<button class="btn" id="hnun">Ôn ${un.length} bài chưa chắc</button>` : ''}</div>
       <div class="pg"><span class="bar"><i class="ok" style="width:${ok / all.length * 100}%"></i></span><span>Đã nắm ${ok}/${all.length}</span></div></div>
-    <div class="hnp hnl2">${parts.map((ks, i) => { const l = all.filter(p => ks.includes(P[p].lesson)); return fold(i, `Bài ${ks[0]}–${ks[ks.length - 1]}`, `${l.filter(p => hnOf(id, p) === 1).length}/${l.length}`, l.map(p => row(p)).join(''), i === cur || HNO.s.has(i)); }).join('')}
+    <div class="hnp hnl2">${parts.map((ks, i) => { const l = all.filter(p => ks.includes(P[p].lesson)); return fold(i, `Bài ${ks[0]}–${ks[ks.length - 1]}`, `${l.filter(p => hnOf(id, p) === 1).length}/${l.length}`, l.map(p => row(p)).join(''), HNO.s.has(i)); }).join('')}
       ${off.length ? fold('x', 'Không thi', off.length + ' bài', off.map(r => row(r[0], r[4])).join(''), HNO.s.has('x')) : ''}</div>
     <p class="hint" style="font-size:14px;line-height:1.6">Ý chính, từ khóa và phần dễ nhầm là soạn thêm để ôn, sách không có. Câu hỏi và đáp án là của sách.</p>`;
   $('#back').onclick = () => showExams(id);
@@ -1671,7 +1670,7 @@ function showExams(id = 'hsk'){
   $('#back').onclick = showHome;
   app.querySelectorAll('[data-exam]').forEach(b => b.onclick = () => isRead(id) ? showReadLesson(+b.dataset.exam, id) : hasParts(id) ? showGram(+b.dataset.exam, id) : isFC(id) ? startCards({set: id, exam: +b.dataset.exam}) : startSession({set: id, exam: +b.dataset.exam}));
   if ($('#cygo')) $('#cygo').onclick = () => showChengyu(id);
-  if ($('#hnbtn')) $('#hnbtn').onclick = () => showHn(id);
+  if ($('#hnbtn')) $('#hnbtn').onclick = () => { HNO = null; showHn(id); };   // coming in: every stretch folded (anh 2026-12-28)
   $('#allexams').onclick = () => isFC(id) ? startCards({set: id}) : startSession(id === 'fz' ? {set: id, xpart: 'xc'} : {set: id});
   if (isFC(id)) { $('#fc-shuf').onchange = e => FCOPT.shuffle = e.target.checked; $('#fc-new').onchange = e => FCOPT.onlyNew = e.target.checked; }
   app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => (isFC(id) ? startCards : startSession)({set: id, part: b.dataset.part}));
