@@ -1865,6 +1865,7 @@ function hitHtml(h, query, idx){
     <span class="txt">${hl(main, query)}</span>${word}${opts}${extra}</button>`;
 }
 function showSearch(query = st.lastSearch || ''){
+  if (!unlocked()) return openLock(() => showSearch(query));
   leaveQ();
   S = null;
   app.innerHTML = `<div class="toolbar"><span class="title"><span class="ico" aria-hidden="true">搜</span><span class="zh">搜索</span>Tìm câu hỏi</span><button class="btn" id="back">← Trang chủ</button></div>
@@ -2358,7 +2359,7 @@ function lockLabel(){
   b.innerHTML = unlocked() ? '🔓<span class="lbl"> Đã mở khoá</span>' : '🔒<span class="lbl"> Nhập mật khẩu</span>';
   b.dataset.on = unlocked() ? '1' : '';
 }
-function openLock(){
+function openLock(then){   // then: the screen that was asked for, opened once the password is right (buttons call this with their click event)
   if ($('#lockdlg')) { $('#pw').focus(); return; }
   const d = document.createElement('div'); d.id = 'lockdlg'; d.className = 'lockdlg';
   d.innerHTML = unlocked()
@@ -2377,14 +2378,14 @@ function openLock(){
   if (f) {
     f.onsubmit = e => {
       e.preventDefault();
-      if (hashPass($('#pw').value.trim().toLowerCase()) === PASS_HASH) { st.unlocked = PASS_HASH; save(); close(); lockLabel(); refreshAll(); }
+      if (hashPass($('#pw').value.trim().toLowerCase()) === PASS_HASH) { st.unlocked = PASS_HASH; save(); close(); lockLabel(); refreshAll(); openBook(); if (typeof then === 'function') then(); }
       else { $('#lockerr').textContent = 'Sai mật khẩu, thử lại nhé.'; $('#pw').select();
         const fc = $('#lockform .face'); fc.innerHTML = panda('angry'); fc.classList.remove('shake'); void fc.offsetWidth; fc.classList.add('shake'); }
     };
-    setTimeout(() => $('#pw').focus(), 20);
+    setTimeout(() => $('#pw')?.focus(), 20);
   }
 }
-function refreshAll(){ if (S && $('#q')) render(); else showHome(); }
+function refreshAll(){ if (S && $('#q') && unlocked()) render(); else showHome(); }
 function lockBox(){
   return `<div class="lockbox"><span>🔒 Chỉ xem đề</span><button class="btn primary sm" data-lock>Nhập mật khẩu để làm bài</button></div>`;
 }
@@ -3551,7 +3552,7 @@ function swapItems(id, items){   // the complete set has more questions than the
   PACKED.add(id);
 }
 function openBook(){   // when the page opens and after a login
-  if (!packed('zgj') || PACKED.has('zgj') || Date.now() - bookT < 6e4) return;   // no answer from the store: asked again a minute later at the earliest
+  if (!unlocked() || !packed('zgj') || PACKED.has('zgj') || Date.now() - bookT < 6e4) return;   // no answer from the store: asked again a minute later at the earliest
   if (LOADING.zgj) { LOADING.zgj.then(openBook, openBook); return; }
   bookT = Date.now(); LOADED.delete('zgj');
   loadSet('zgj').then(() => { if (!PACKED.has('zgj')) return; topStats();
@@ -3571,7 +3572,9 @@ const allSets = () => Object.keys(DATA.ver);
 async function loadSets(ids, onStep){ let n = 0, q = [...ids];
   await Promise.all(Array.from({length: 4}, async () => { while (q.length) { await loadSet(q.shift()); n++; if (onStep) onStep(n, ids.length); } })); }
 // true when the sets are ready; otherwise shows a waiting screen and runs again() afterwards (unless the learner went elsewhere meanwhile)
+// Without the password only the main page is shown (anh 2026-12-29): every screen with lessons comes through here, the search, the offline page and openBook() have the same check
 function need(ids, again){
+  if (!unlocked()) { openLock(again); return false; }
   const miss = [...new Set(ids.flatMap(id => id === 'q1p' || id === 'q1g' ? ['q1p', 'q1g'] : id === 'sw3' ? ['sw3', 'swd'] : [id]))].filter(id => DATA.ver[id] && !LOADED.has(id));
   if (!miss.length) return true;
   leaveQ(); S = null; const t = NAV;
@@ -3588,6 +3591,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + ' MB';
 const audioOf = o => [o.aud, o.paud, o.kaud, ...(o.cat === 'card' ? [...(o.noW ? [] : [`audio/tv1/${o.key}-w.mp3`]), `audio/tv1/${o.key}-s.mp3`] : [])].filter(Boolean);
 async function showOffline(){
+  if (!unlocked()) return openLock(showOffline);
   leaveQ(); S = null; const t = NAV, ok = !!window.caches, get = async (c, k) => ok ? (await (await caches.open(c)).keys()).map(k) : [];
   const haveT = new Set(await get('yx-data', r => r.url)), marks = JSON.parse(localStorage.getItem('yx-offau') || '{}');
   if (t !== NAV) return;
