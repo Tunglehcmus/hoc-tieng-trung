@@ -884,7 +884,7 @@ async function cfSync(){
     cfLast = Date.now(); setSync('synced');
     if (JSON.stringify(st.res) + JSON.stringify(st.del) + (st.flagsU || 0) !== sent || Object.keys(st.res).length !== before) refreshView();
   } catch (e) {
-    if (e.status === 401) { acc = null; bookForget(); try { localStorage.removeItem(ACC_KEY); } catch (x) {} setSync('login'); }
+    if (e.status === 401) { acc = null; keepRules(); try { localStorage.removeItem(ACC_KEY); } catch (x) {} setSync('login'); }
     else setSync('err', e.message);
   }
   cfBusy = false;
@@ -900,7 +900,7 @@ function pwForm(d, close){   // change password: old + new twice; the server che
       <label class="chk"><input type="checkbox" id="pwshow"> Hiện mật khẩu</label>
       <div class="lockerr" id="lockerr" aria-live="polite"></div>
       <div class="row"><button class="btn primary" type="submit">Đổi mật khẩu</button><button class="btn" type="button" id="lockclose">Huỷ</button></div>
-      <div class="note">Đổi xong, các máy khác phải đăng nhập lại bằng mật khẩu mới. Tiến độ học giữ nguyên.</div></form>`;
+      <div class="note">Đổi xong, các máy khác phải đăng nhập lại bằng mật khẩu mới. Tiến độ học giữ nguyên.${canKeep() ? ' Bài và audio đã tải trên các máy đó phải tải lại.' : ''}</div></form>`;
   const F = ['#pwold', '#pwnew', '#pwnew2'].map(q => d.querySelector(q)), say = t => { $('#lockerr').textContent = t; };
   $('#lockclose').onclick = close;
   $('#pwshow').onchange = e => F.forEach(x => { x.type = e.target.checked ? 'text' : 'password'; });
@@ -920,7 +920,7 @@ function pwForm(d, close){   // change password: old + new twice; the server che
       $('#lockclose').onclick = close; $('#lockclose').focus();
     } catch (x) {
       bs.forEach(b => b.disabled = false);
-      if (x.status === 401) { acc = null; bookForget(); try { localStorage.removeItem(ACC_KEY); } catch (y) {} setSync('login'); close(); openAccount(); $('#lockerr').textContent = x.message; return; }
+      if (x.status === 401) { acc = null; keepRules(); try { localStorage.removeItem(ACC_KEY); } catch (y) {} setSync('login'); close(); openAccount(); $('#lockerr').textContent = x.message; return; }
       say(x.status ? x.message : 'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.');
       if (x.status === 403) F[0].select();
     }
@@ -938,6 +938,7 @@ function openAccount(){
         <div class="row"><button class="btn primary" id="accsync">Đồng bộ ngay</button><button class="btn" id="accout">Đăng xuất</button></div>
         <div class="row"><button class="btn" id="accpwd">Đổi mật khẩu</button></div>
         <label class="chk"><input type="checkbox" id="accwipe"> Khi đăng xuất, xoá tiến độ trên máy này</label>
+        ${canKeep() ? '<div class="note">Đăng xuất thì bài và audio đã tải trên máy này cũng bị xoá.</div>' : ''}
         <div class="row"><button class="btn" id="lockclose">Đóng</button></div></div>`
     : `<form class="lockcard acccard" id="accform" role="dialog" aria-modal="true" aria-labelledby="lockt"><div class="face">${panda('normal')}</div>
         <div class="lockt" id="lockt">Đăng nhập để đồng bộ</div>
@@ -959,7 +960,7 @@ function openAccount(){
       try { await cfCall('/logout', {}, acc.token); } catch (e) {}
       acc = null; try { localStorage.removeItem(ACC_KEY); } catch (e) {}
       if (wipe) { try { localStorage.removeItem(BAK); } catch (e) {} st.res = {}; st.del = {}; st.flags = {}; resetSnap(); try { localStorage.setItem(STORE, stJson()); } catch (e) {} }
-      await bookForget(); if (PACKED.size) return location.reload();   // the complete book leaves with the login
+      await keepRules(); if (PACKED.size) return location.reload();   // the complete book leaves with the login
       setSync('login'); close(); refreshView();
     };
     return;
@@ -971,7 +972,7 @@ function openAccount(){
     try {
       const r = await cfCall(path, {id, pw});
       acc = {id: r.id, token: r.token}; bookT = 0; try { localStorage.setItem(ACC_KEY, JSON.stringify(acc)); } catch (e) {}
-      close(); await cfSync();
+      close(); keepRules(); await cfSync();
     } catch (e) {
       $('#lockerr').textContent = e.status ? e.message : 'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.';
       d.querySelectorAll('button').forEach(b => b.disabled = false);
@@ -1030,7 +1031,7 @@ function refreshView(){
 async function initSync(){
   if (!window.claude || typeof window.claude.use !== 'function') {
     $('#sync').onclick = openAccount;
-    if (acc) { openBook(); cfSync(); } else { bookForget(); setSync('login'); }
+    keepRules(); if (acc) { openBook(); cfSync(); } else setSync('login');
     return;
   }
   setSync('connecting');
@@ -1692,7 +1693,7 @@ function showHome(){
       <button class="xb" id="review" ${wrongAll.length ? '' : 'disabled'}>Làm lại câu sai<small>${wrongAll.length} câu</small></button>
       <button class="xb" id="starred" ${starAll.length ? '' : 'disabled'} title="Mọi câu bạn từng làm sai, kể cả câu đã làm lại đúng">Ôn câu từng sai<small>★ ${starAll.length} câu</small></button>
       <button class="xb" id="flags">Câu đã đánh dấu lỗi<small>⚑ ${Object.keys(st.flags).length} câu</small></button>
-      <button class="xb" id="offbtn">Cài lên máy<small>📱 Học offline</small></button>
+      <button class="xb" id="offbtn">Cài lên máy<small>${offText()}</small></button>
       <button class="xb" id="statsbtn">Thống kê<small>📊 Xem điểm yếu</small></button>
     </div>
     <details class="pmgr"><summary>⚙ Quản lý tiến độ</summary>
@@ -2938,9 +2939,11 @@ function renderPos(o, q){
 // One <audio> element per file, re-inserted on every re-render so playback keeps going when the learner answers.
 const AUD_EL = {};
 function audEl(src){
-  if (!AUD_EL[src]) { const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = src; AUD_EL[src] = a; }
+  if (!AUD_EL[src]) { const a = document.createElement('audio'); a.controls = true; a.preload = 'none'; a.src = src; audRule(a); AUD_EL[src] = a; }
   return AUD_EL[src];
 }
+const audRule = a => { if (canKeep()) a.removeAttribute('controlslist'); else a.setAttribute('controlslist', 'nodownload'); };   // the ⋮ menu of the player
+document.addEventListener('contextmenu', e => { if (e.target.tagName === 'AUDIO' && !canKeep()) e.preventDefault(); });   // right click, long press: "save audio as"
 function addListen(o, q){
   if (!o.paud && !o.aud) return;
   const m = q.querySelector('.qmeta'); if (!m) return;
@@ -3513,17 +3516,27 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---- question data in parts (tools/assemble.py): index.html holds only a light list of all questions (enough for counts, wrong lists, statistics);
-   the content of a set is data/<set>.json, fetched when the set is opened and kept in the browser cache 'yx-data' until its version changes ---- */
+   the content of a set is data/<set>.json, fetched when the set is opened; for the account below it is kept in the browser cache 'yx-data' until its version changes ---- */
+/* Only this account downloads lessons and audio and keeps them on the device (anh 2026-12-29). For everybody else: no download boxes, no download button on the player,
+   every set comes from the network when it is opened, and copies saved earlier are cleared. */
+const KEEPER = 'yexiang2212', canKeep = () => !!acc && acc.id === KEEPER;
+const offText = () => canKeep() ? '📱 Học offline' : '📱 Như ứng dụng';
+async function keepRules(){   // when the page opens, after a login, after a logout
+  Object.values(AUD_EL).forEach(audRule);
+  const b = $('#offbtn small'); if (b) b.textContent = offText();
+  if ($('.ofbox')) showOffline();
+  if (!canKeep()) try { localStorage.removeItem('yx-offau'); await Promise.all(['yx-data', 'yx-audio', 'yx-book'].map(k => caches.delete(k))); } catch (e) {}
+}
 const LOADED = new Set(), LOADING = {}; let NAV = 0;
 const sidOf = o => o.set || 'book';
 const setUrl = id => `data/${id}.json?v=${DATA.ver[id][0]}`;
 async function dataCache(){ try { return window.caches ? await caches.open('yx-data') : null; } catch (e) { return null; } }
 async function fetchSet(id){
-  const url = setUrl(id), v = DATA.ver[id][0], c = await dataCache();
+  const url = setUrl(id), v = DATA.ver[id][0], c = canKeep() ? await dataCache() : null;
   const hit = c && await c.match(url).catch(() => null);
   if (hit) try { return await hit.json(); } catch (e) {}
   let d = null;
-  for (const mode of ['default', 'reload']) {   // right after a deploy the server may still hand out the previous file: ask once more
+  for (const mode of [c ? 'default' : 'no-cache', 'reload']) {   // no-cache: the server is asked each time, so nothing opens without network. Right after a deploy the server may still hand out the previous file: ask once more
     const r = await fetch(url, {cache: mode}); if (!r.ok) throw new Error('HTTP ' + r.status);
     d = await r.json(); if (d.v === v) break;
   }
@@ -3534,11 +3547,11 @@ async function fetchSet(id){
   return d;
 }
 /* zgj: the public file has the text of lessons 1–3 only (for the rest: answers and explanations, to use with the book). Every account that is logged in
-   gets the complete set from the sync server (anh 2026-12-29: the same for all accounts); it is kept in the browser cache 'yx-book', so it opens offline, and leaves this device with the login. */
+   gets the complete set from the sync server (anh 2026-12-29: the same for all accounts); for KEEPER it is kept in the browser cache 'yx-book', so it opens offline, and leaves this device with the login. */
 const PACKED = new Set(); let bookT = 0, VIEW = null;   // PACKED: sets shown in their complete version; VIEW: list page on screen, drawn again when its set changes
 const packed = id => !!(acc && (DATA.pack || {})[id]);
 async function fetchPack(id){
-  const v = DATA.pack[id][0], url = `pack/${id}.json?v=${v}`, c = window.caches ? await caches.open('yx-book').catch(() => null) : null, old = [];
+  const v = DATA.pack[id][0], url = `pack/${id}.json?v=${v}`, c = canKeep() && window.caches ? await caches.open('yx-book').catch(() => null) : null, old = [];
   const read = async k => { const r = await c.match(k).catch(() => null); if (r) try { return await r.json(); } catch (e) {} };
   if (c) { const d = await read(url); if (d) return d; old.push(...await c.keys()); }
   let d; try { d = await cfCall('/book', {id}, acc.token); } catch (e) { if (!e.status) for (const k of old) if (d = await read(k)) return d; throw e; }   // no network right after an update: the copy of before
@@ -3558,7 +3571,6 @@ function openBook(){   // when the page opens and after a login
   loadSet('zgj').then(() => { if (!PACKED.has('zgj')) return; topStats();
     if (S && S.list.some(o => o.kem)) showReadLesson(S.list[S.i].exam, 'zgj'); else if (VIEW && VIEW.n === NAV) VIEW.f(); else refreshView(); }, () => {});
 }
-const bookForget = () => window.caches ? caches.delete('yx-book').catch(() => {}) : Promise.resolve();
 function loadSet(id){
   if (LOADED.has(id)) return Promise.resolve();
   return LOADING[id] ||= (async () => {
@@ -3581,7 +3593,7 @@ function need(ids, again){
   app.innerHTML = `<div class="empty">${panda('think')}<div id="ldmsg">Đang tải bài…</div></div>`;
   loadSets(miss, (n, m) => { const e = $('#ldmsg'); if (e && m > 1 && t === NAV) e.textContent = `Đang tải bài… ${n}/${m}`; })
     .then(() => { if (t === NAV) again(); }, () => { if (t !== NAV) return;
-      app.innerHTML = `<div class="empty">${panda('sad')}${navigator.onLine === false ? 'Đang mất mạng và bài này chưa được tải về máy.' : 'Không tải được bài.'}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" id="ldagain">Thử lại</button><button class="btn" id="ldhome">← Trang chủ</button></div></div>`;
+      app.innerHTML = `<div class="empty">${panda('sad')}${navigator.onLine !== false ? 'Không tải được bài.' : canKeep() ? 'Đang mất mạng và bài này chưa được tải về máy.' : 'Đang mất mạng, có mạng lại thì bấm Thử lại.'}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn primary" id="ldagain">Thử lại</button><button class="btn" id="ldhome">← Trang chủ</button></div></div>`;
       $('#ldagain').onclick = () => { if (need(ids, again)) again(); }; $('#ldhome').onclick = showHome; });
   return false;
 }
@@ -3592,19 +3604,19 @@ const mb = b => (b / 1048576).toFixed(b < 10485760 ? 1 : 0).replace('.', ',') + 
 const audioOf = o => [o.aud, o.paud, o.kaud, ...(o.cat === 'card' ? [...(o.noW ? [] : [`audio/tv1/${o.key}-w.mp3`]), `audio/tv1/${o.key}-s.mp3`] : [])].filter(Boolean);
 async function showOffline(){
   if (!unlocked()) return openLock(showOffline);
-  leaveQ(); S = null; const t = NAV, ok = !!window.caches, get = async (c, k) => ok ? (await (await caches.open(c)).keys()).map(k) : [];
+  leaveQ(); S = null; const t = NAV, ok = !!window.caches, mine = canKeep(), get = async (c, k) => ok && mine ? (await (await caches.open(c)).keys()).map(k) : [];
   const haveT = new Set(await get('yx-data', r => r.url)), marks = JSON.parse(localStorage.getItem('yx-offau') || '{}');
   if (t !== NAV) return;
   const abs = u => new URL(u, location.href).href, miss = allSets().filter(id => !PACKED.has(id) && !haveT.has(abs(setUrl(id)))), size = miss.reduce((a, id) => a + DATA.ver[id][1], 0), IMGV = DATA.imgs.join(), noImg = localStorage.getItem('yx-offimg') !== IMGV;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone, ios = /iP(hone|ad|od)/.test(navigator.userAgent);
-  app.innerHTML = `<div class="toolbar"><span class="title"><span class="ico" aria-hidden="true">📱</span><span class="zh">离线</span>Cài lên máy &amp; học offline</span><button class="btn" id="back">← Trang chủ</button></div>
+  app.innerHTML = `<div class="toolbar"><span class="title"><span class="ico" aria-hidden="true">📱</span><span class="zh">${mine ? '离线' : '安装'}</span>Cài lên máy${mine ? ' &amp; học offline' : ''}</span><button class="btn" id="back">← Trang chủ</button></div>
     ${!ok ? '<p class="hint">Trình duyệt này không hỗ trợ học offline.</p>' : `
-    <section class="ofbox"><b>1. Cài như ứng dụng</b><p>${standalone ? '✓ Đang mở từ ứng dụng đã cài.' : ios ? 'Mở trang bằng Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”.' : 'Bấm nút dưới đây. Nếu không thấy nút: mở menu ⋮ của trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.'}</p><button class="btn primary" id="appinst" ${INSTALL && !standalone ? '' : 'hidden'}>Cài đặt</button></section>
+    <section class="ofbox"><b>${mine ? '1. ' : ''}Cài như ứng dụng</b><p>${standalone ? '✓ Đang mở từ ứng dụng đã cài.' : ios ? 'Mở trang bằng Safari, bấm nút Chia sẻ, chọn “Thêm vào MH chính”.' : 'Bấm nút dưới đây. Nếu không thấy nút: mở menu ⋮ của trình duyệt, chọn “Cài đặt ứng dụng” hoặc “Thêm vào màn hình chính”.'}</p><button class="btn primary" id="appinst" ${INSTALL && !standalone ? '' : 'hidden'}>Cài đặt</button></section>${!mine ? '' : `
     <section class="ofbox"><b>2. Bài chữ (đề, lời giải, bài đọc, dịch)</b><p id="oftx">${miss.length ? `Đã có ${allSets().length - miss.length}/${allSets().length} bộ trong máy. Còn khoảng ${mb(size)}.` : noImg ? 'Đã có đủ bài chữ, còn thiếu hình minh hoạ (khoảng 1 MB).' : `✓ Đủ cả ${allSets().length} bộ trong máy, học được khi mất mạng.`}</p>${miss.length || noImg ? '<button class="btn primary" id="oftext">⬇ Tải hết bài chữ</button>' : ''}</section>
     <section class="ofbox"><b>3. Audio</b><p>Chọn đúng bài cần nghe. Bấm lại bài đã tải (✓) để xoá khỏi máy.</p>
       ${Object.entries(DATA.au).map(([id, ex]) => `<details><summary><span class="zh">${esc(setInfo(id).zh)}</span> <small>${mb(Object.values(ex).reduce((a, x) => a + x[1], 0))}</small></summary><div class="chips">${examNums(id).filter(k => ex[k]).map(k => `<button class="chip ${marks[id + '|' + k] ? 'on' : ''}" data-oa="${id}|${k}">${marks[id + '|' + k] ? '✓ ' : ''}${esc(examName(id, k))} <span>${mb(ex[k][1])}</span></button>`).join('')}</div></details>`).join('')}
       <div class="hint" id="ofmsg" aria-live="polite"></div></section>
-    <p class="hint">Kết quả làm bài khi mất mạng được giữ trên máy và tự đồng bộ khi có mạng lại.</p>`}`;
+    <p class="hint">Kết quả làm bài khi mất mạng được giữ trên máy và tự đồng bộ khi có mạng lại.</p>`}`}`;
   $('#back').onclick = showHome;
   if (!ok) return;
   $('#appinst').onclick = async () => { if (!INSTALL) return; INSTALL.prompt(); await INSTALL.userChoice; INSTALL = null; const b = $('#appinst'); if (b) b.hidden = true; };
