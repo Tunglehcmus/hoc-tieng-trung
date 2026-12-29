@@ -1970,7 +1970,7 @@ function showStats(){
     <td>${type && x.bad ? `<button class="btn sm" style="white-space:nowrap" data-weak="${x.k}">Ôn ${x.bad} ★</button>` : x.bad ? x.bad + ' ★' : ''}</td></tr>`).join('')}</tbody></table>`;
   const T = Object.fromEntries(QTYPES.map(t => [t[0], t]));
   app.innerHTML = `<div class="toolbar"><span class="title"><span class="ico" aria-hidden="true">📊</span><span class="zh">统计</span>Thống kê &amp; điểm yếu</span><button class="btn" id="back">← Trang chủ</button></div>
-    ${canKeep() ? '<section class="vbox" id="vbox"><b>Người vào web hôm nay</b><p>Đang lấy số…</p></section>' : ''}
+    ${canKeep() ? '<section class="vbox" id="vbox"><b>Người khác vào web hôm nay</b><p>Đang lấy số…</p></section>' : ''}
     ${!its.length ? `<div class="empty">${panda('wonder')}Chưa có kết quả nào. Làm vài câu rồi quay lại xem nhé.</div>` : `
     <div class="stiles">${tile(cnt(Date.now()), 'câu làm hôm nay')}${tile(streak, 'ngày học liên tục')}${tile(its.length, 'câu đã làm')}${tile(first(its) + '%', 'đúng ngay từ lần đầu')}</div>
     <h2>Số câu mỗi ngày · 14 ngày gần nhất</h2>
@@ -2251,14 +2251,15 @@ const pingSoon = () => { pingTimer ||= setTimeout(ping, 60000); };   // after an
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (pingTimer) ping(); } else if (Date.now() - pingT > 18e5) { pingV = true; ping(); } });   // back after half an hour = a new visit
 window.addEventListener('online', () => { if (pingV) ping(); });
 async function visitBox(){
-  const t = NAV, show = h => { const e = $('#vbox'); if (e && t === NAV) e.innerHTML = '<b>Người vào web hôm nay</b>' + h; };
+  const t = NAV, show = h => { const e = $('#vbox'); if (e && t === NAV) e.innerHTML = '<b>Người khác vào web hôm nay</b>' + h; };
   if (!$('#vbox')) return; if (pingTimer) await ping();
   let r; try { r = await cfCall('/visits', {}, acc.token); } catch (e) { return show(`<p>${e.status ? esc(e.message) : 'Chưa lấy được số, kiểm tra mạng rồi mở lại trang này.'}</p>`); }
-  const dm = s => +s.slice(8) + '/' + +s.slice(5, 7), num = v => v.toLocaleString('vi-VN'), of = day => r.days.find(x => x.day === day) || {n: 0, dev: 0, pw: 0, act: 0, q: 0, own: 0, ownq: 0};
+  const dm = s => +s.slice(8) + '/' + +s.slice(5, 7), num = v => v.toLocaleString('vi-VN'), of = day => { const x = r.days.find(x => x.day === day) || {n: 0, dev: 0, pw: 0, act: 0, q: 0, own: 0, ownn: 0, ownpw: 0, ownact: 0, ownq: 0};
+    return {n: x.n - x.ownn, dev: x.dev - x.own, pw: x.pw - x.ownpw, act: x.act - x.ownact, q: x.q - x.ownq, me: x}; };   // everybody else; anh's own browsers only in the small line (anh 2026-12-29)
   const d = of(r.today), days = Array.from({length: 7}, (_, i) => new Date(Date.parse(r.today) - i * 864e5).toISOString().slice(0, 10)).filter(x => r.first && x >= r.first);
   show(`<div class="vnum"><span><b>${num(d.n)}</b>lượt vào</span><span><b>${num(d.dev)}</b>máy vào web<small>${num(d.pw)} máy có mật khẩu</small></span><span><b>${num(d.act)}</b>máy làm bài</span><span><b>${num(d.q)}</b>câu đã làm</span></div>
-    <p>Không tính máy của bạn: ${num(d.dev - d.own)} máy, ${num(d.q - d.ownq)} câu.${r.first ? ` Bắt đầu đếm từ ${dm(r.first)}.` : ''}</p>
-    ${days.length > 1 ? `<details><summary>${days.length} ngày gần nhất</summary><table class="sttab"><thead><tr><th>Ngày</th><th>Lượt vào</th><th>Máy</th><th>Có mật khẩu</th><th>Làm bài</th><th>Số câu</th></tr></thead><tbody>${days.map(x => { const o = of(x); return `<tr><td>${dm(x)}</td>${[o.n, o.dev, o.pw, o.act, o.q].map(v => `<td>${num(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></details>` : ''}`);
+    <p>Các số trên không tính máy của bạn. Riêng bạn hôm nay: ${num(d.me.ownn)} lượt, ${num(d.me.own)} máy, ${num(d.me.ownq)} câu.${r.first ? ` Bắt đầu đếm từ ${dm(r.first)}.` : ''}</p>
+    ${days.length > 1 ? `<details><summary>${days.length} ngày gần nhất, không tính máy của bạn</summary><table class="sttab"><thead><tr><th>Ngày</th><th>Lượt vào</th><th>Máy</th><th>Có mật khẩu</th><th>Làm bài</th><th>Số câu</th></tr></thead><tbody>${days.map(x => { const o = of(x); return `<tr><td>${dm(x)}</td>${[o.n, o.dev, o.pw, o.act, o.q].map(v => `<td>${num(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></details>` : ''}`);
 }
 // questions due now: scheduled ones first (oldest due day), then older mistakes / cards from before the schedule existed
 function dueList(at = Date.now()){
