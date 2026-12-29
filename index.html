@@ -138,6 +138,8 @@ button.sync{border:none;cursor:pointer;font-family:inherit}
 .sttab{width:100%;border-collapse:collapse;background:var(--paper);border-radius:16px;overflow:hidden;font-size:14px} .sttab th{text-align:left;font-size:12px;color:var(--muted)} .sttab th,.sttab td{padding:8px 10px;border-bottom:1px solid var(--line)} .sttab td small{color:var(--muted);font-size:12px} .sttab .pc{white-space:nowrap} .pbar{display:inline-block;width:110px;height:8px;border-radius:4px;background:var(--chip);margin-right:8px;overflow:hidden} .pbar i{display:block;height:100%;background:var(--accent);border-radius:4px}
 @media (max-width:600px){.stiles{grid-template-columns:1fr 1fr} .pbar{width:44px;margin-right:5px} .sttab th,.sttab td{padding:7px 6px} .sttab td small{display:block}}
 .sayrow{margin-top:12px;justify-content:center;align-items:center}
+.vbox{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0} .vbox>b{font-size:16px} .vbox p{margin:4px 0 0;font-size:14px;color:var(--muted)} .vbox details{border-top:1px solid var(--line);margin-top:10px;padding-top:9px} .vbox summary{cursor:pointer;font-weight:700;font-size:14px} .vbox .sttab{margin-top:6px} .vbox .sttab tr:last-child td{border-bottom:0}
+.vnum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0} .vnum span{font-size:13px;color:var(--muted);font-weight:600} .vnum b{display:block;font-size:28px;line-height:1.2;color:var(--ink)} .vnum small{display:block;font-size:12px} @media (max-width:600px){.vnum{grid-template-columns:1fr 1fr}}
 .ofbox{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:12px 0} .ofbox p{margin:4px 0 10px;font-size:14px;color:var(--muted)} .ofbox details{border-top:1px solid var(--line);padding:9px 0} .ofbox summary{cursor:pointer;font-weight:700} .ofbox summary small{color:var(--muted)} .ofbox .chips{margin:10px 0 4px} .chip.on{border-color:var(--ok);color:var(--ok);background:var(--ok-soft)}
 #copybox{display:block;width:100%;min-height:120px;margin-top:10px;font:13px/1.5 var(--ui)}
 
@@ -972,7 +974,7 @@ function openAccount(){
     try {
       const r = await cfCall(path, {id, pw});
       acc = {id: r.id, token: r.token}; bookT = 0; try { localStorage.setItem(ACC_KEY, JSON.stringify(acc)); } catch (e) {}
-      close(); keepRules(); await cfSync();
+      close(); keepRules(); ping(); await cfSync();
     } catch (e) {
       $('#lockerr').textContent = e.status ? e.message : 'Không kết nối được máy chủ, kiểm tra mạng rồi thử lại.';
       d.querySelectorAll('button').forEach(b => b.disabled = false);
@@ -1031,7 +1033,7 @@ function refreshView(){
 async function initSync(){
   if (!window.claude || typeof window.claude.use !== 'function') {
     $('#sync').onclick = openAccount;
-    keepRules(); if (acc) { openBook(); cfSync(); } else setSync('login');
+    keepRules(); ping(); if (acc) { openBook(); cfSync(); } else setSync('login');
     return;
   }
   setSync('connecting');
@@ -1968,6 +1970,7 @@ function showStats(){
     <td>${type && x.bad ? `<button class="btn sm" style="white-space:nowrap" data-weak="${x.k}">Ôn ${x.bad} ★</button>` : x.bad ? x.bad + ' ★' : ''}</td></tr>`).join('')}</tbody></table>`;
   const T = Object.fromEntries(QTYPES.map(t => [t[0], t]));
   app.innerHTML = `<div class="toolbar"><span class="title"><span class="ico" aria-hidden="true">📊</span><span class="zh">统计</span>Thống kê &amp; điểm yếu</span><button class="btn" id="back">← Trang chủ</button></div>
+    ${canKeep() ? '<section class="vbox" id="vbox"><b>Người vào web hôm nay</b><p>Đang lấy số…</p></section>' : ''}
     ${!its.length ? `<div class="empty">${panda('wonder')}Chưa có kết quả nào. Làm vài câu rồi quay lại xem nhé.</div>` : `
     <div class="stiles">${tile(cnt(Date.now()), 'câu làm hôm nay')}${tile(streak, 'ngày học liên tục')}${tile(its.length, 'câu đã làm')}${tile(first(its) + '%', 'đúng ngay từ lần đầu')}</div>
     <h2>Số câu mỗi ngày · 14 ngày gần nhất</h2>
@@ -1975,7 +1978,7 @@ function showStats(){
     <h2>Theo dạng bài · yếu nhất ở trên</h2>${rows(group(qType), k => `${T[k][2]} <small>${T[k][3]}</small>`, true)}
     <h2>Theo sách · yếu nhất ở trên</h2>${rows(group(srcName), esc, false)}
     <p class="hint">“Đúng ngay” là tỷ lệ câu chưa từng làm sai, nên làm lại cho đúng không làm số này tăng.</p>`}`;
-  $('#back').onclick = showHome;
+  $('#back').onclick = showHome; visitBox();
   app.querySelectorAll('[data-weak]').forEach(b => b.onclick = () => startSession({review: true, star: true, qtype: b.dataset.weak}));
   window.scrollTo(0, 0);
 }
@@ -2232,8 +2235,31 @@ function schedule(o, ok, was, self){
 // answers per day, one entry per device so that two devices add up instead of overwriting each other
 let DEV = null; try { DEV = localStorage.getItem('yx-dev'); if (!DEV) localStorage.setItem('yx-dev', DEV = Math.random().toString(36).slice(2, 6)); } catch (e) { DEV = 'x'; }
 const ymd = t => { const d = new Date(t); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
-function logDay(ok, rv){ const k = '!d:' + ymd(Date.now()) + ':' + DEV, e = st.res[k] || {n: 0, ok: 0, rv: 0}; st.res[k] = {n: e.n + 1, ok: e.ok + (ok ? 1 : 0), rv: e.rv + (rv ? 1 : 0), t: Date.now()}; }
+function logDay(ok, rv){ const k = '!d:' + ymd(Date.now()) + ':' + DEV, e = st.res[k] || {n: 0, ok: 0, rv: 0}; st.res[k] = {n: e.n + 1, ok: e.ok + (ok ? 1 : 0), rv: e.rv + (rv ? 1 : 0), t: Date.now()}; pingSoon(); }
 function dayLog(day){ const o = {n: 0, ok: 0, rv: 0}; for (const k in st.res) if (k.startsWith('!d:' + day + ':')) { const e = st.res[k]; o.n += e.n; o.ok += e.ok; o.rv += e.rv; } return o; }
+/* Who opens the web (anh 2026-12-29): every browser reports its random code, password entered or not, and how many questions it did today; no name, no answers.
+   The server counts (/visit) and shows the numbers to account KEEPER only (/visits, statistics page). own = browsers logged in with one of anh's two accounts */
+let pingV = true, pingT = 0, pingTimer = 0;   // pingV: this visit has not been reported yet
+async function ping(){
+  clearTimeout(pingTimer); pingTimer = 0;
+  if (navigator.webdriver || /bot|crawl|spider/i.test(navigator.userAgent)) return;
+  const now = Date.now(), v = pingV, e = st.res['!d:' + ymd(now) + ':' + DEV]; pingV = false; pingT = now;
+  try { const r = await fetch(SYNC_API + '/visit', {method: 'POST', keepalive: true, body: JSON.stringify({dev: DEV, v, pw: unlocked(), own: !!acc && [KEEPER, 'pcuranus'].includes(acc.id), q: e ? e.n : 0})}); if (!r.ok) throw 0; }
+  catch (x) { pingV ||= v; }   // no network: reported with the next one
+}
+const pingSoon = () => { pingTimer ||= setTimeout(ping, 60000); };   // after an answer, at most once a minute
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (pingTimer) ping(); } else if (Date.now() - pingT > 18e5) { pingV = true; ping(); } });   // back after half an hour = a new visit
+window.addEventListener('online', () => { if (pingV) ping(); });
+async function visitBox(){
+  const t = NAV, show = h => { const e = $('#vbox'); if (e && t === NAV) e.innerHTML = '<b>Người vào web hôm nay</b>' + h; };
+  if (!$('#vbox')) return; if (pingTimer) await ping();
+  let r; try { r = await cfCall('/visits', {}, acc.token); } catch (e) { return show(`<p>${e.status ? esc(e.message) : 'Chưa lấy được số, kiểm tra mạng rồi mở lại trang này.'}</p>`); }
+  const dm = s => +s.slice(8) + '/' + +s.slice(5, 7), num = v => v.toLocaleString('vi-VN'), of = day => r.days.find(x => x.day === day) || {n: 0, dev: 0, pw: 0, act: 0, q: 0, own: 0, ownq: 0};
+  const d = of(r.today), days = Array.from({length: 7}, (_, i) => new Date(Date.parse(r.today) - i * 864e5).toISOString().slice(0, 10)).filter(x => r.first && x >= r.first);
+  show(`<div class="vnum"><span><b>${num(d.n)}</b>lượt vào</span><span><b>${num(d.dev)}</b>máy vào web<small>${num(d.pw)} máy có mật khẩu</small></span><span><b>${num(d.act)}</b>máy làm bài</span><span><b>${num(d.q)}</b>câu đã làm</span></div>
+    <p>Không tính máy của bạn: ${num(d.dev - d.own)} máy, ${num(d.q - d.ownq)} câu.${r.first ? ` Bắt đầu đếm từ ${dm(r.first)}.` : ''}</p>
+    ${days.length > 1 ? `<details><summary>${days.length} ngày gần nhất</summary><table class="sttab"><thead><tr><th>Ngày</th><th>Lượt vào</th><th>Máy</th><th>Có mật khẩu</th><th>Làm bài</th><th>Số câu</th></tr></thead><tbody>${days.map(x => { const o = of(x); return `<tr><td>${dm(x)}</td>${[o.n, o.dev, o.pw, o.act, o.q].map(v => `<td>${num(v)}</td>`).join('')}</tr>`; }).join('')}</tbody></table></details>` : ''}`);
+}
 // questions due now: scheduled ones first (oldest due day), then older mistakes / cards from before the schedule existed
 function dueList(at = Date.now()){
   const a = [], b = [], seen = new Set();
@@ -2379,7 +2405,7 @@ function openLock(then){   // then: the screen that was asked for, opened once t
   if (f) {
     f.onsubmit = e => {
       e.preventDefault();
-      if (hashPass($('#pw').value.trim().toLowerCase()) === PASS_HASH) { st.unlocked = PASS_HASH; save(); close(); lockLabel(); refreshAll(); openBook(); if (typeof then === 'function') then(); }
+      if (hashPass($('#pw').value.trim().toLowerCase()) === PASS_HASH) { st.unlocked = PASS_HASH; save(); close(); lockLabel(); refreshAll(); openBook(); ping(); if (typeof then === 'function') then(); }
       else { $('#lockerr').textContent = 'Sai mật khẩu, thử lại nhé.'; $('#pw').select();
         const fc = $('#lockform .face'); fc.innerHTML = panda('angry'); fc.classList.remove('shake'); void fc.offsetWidth; fc.classList.add('shake'); }
     };
