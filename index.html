@@ -2262,7 +2262,7 @@ function render(){
       <button class="btn primary" id="next">${S.i < S.list.length-1 ? 'Tiếp →' : 'Xong'}</button>
     </div>
     ${swGrouped() ? swPartBar(o) : ''}<div class="dots"${S.opt.kwret ? ' style="display:none"' : ''}>${S.list.map((x,k) => { const r = st.res[x.key]; return `<button class="dot ${r?(r.ok?'ok':r.ok===false?'bad':'seen'):''} ${k===S.i?'cur':''}${everWrong(x.key)?' miss" title="Câu này bạn từng làm sai':''}" data-k="${k}"${swGrouped() && x.part !== o.part ? ' hidden' : ''}>${k+1}</button>` }).join('')}</div>${SW_V ? `<aside id="swvoc" data-k="${o.exam}" aria-label="Từ vựng của bài"></aside></div>` : ''}
-    ${!S.opt.srs && !S.opt.kwret && S.list.some(isWrong) ? `<div class="row" style="margin-top:10px"><button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button></div>` : ''}`
+    ${(rw => rw || redoSet().length ? `<div class="row" style="margin-top:10px">${rw}${redoSet().length ? '<button class="btn" id="redoall" title="Xoá kết quả cả phần này rồi làm lại từ câu 1 (dấu ★ vẫn giữ)">⟲ Làm lại từ đầu</button>' : ''}</div>` : '')(!S.opt.srs && !S.opt.kwret && S.list.some(isWrong) ? `<button class="btn" id="redowrong" title="Xoá kết quả các câu đang sai trong phần này rồi làm lại lần lượt (dấu ★ vẫn giữ)">↻ Làm lại tất cả câu sai (${S.list.filter(isWrong).length})</button>` : '')}`
     : `<div class="empty">${panda('cheer')}Không còn câu nào trong mục này. 太棒了！</div>`}`;
   if (SW_V) svMount(o, svY);
   if (o && o.set === 'q1p' && $('#gpn')) bindGramTwo('q1g', o.exam, gpOf(o));
@@ -2291,6 +2291,7 @@ function render(){
   app.querySelectorAll('.dot').forEach(b => b.onclick = () => go(+b.dataset.k - S.i));
   app.querySelectorAll('[data-swp]').forEach(b => b.onclick = () => swShow(b.dataset.swp));
   const rw = $('#redowrong'); if (rw) rw.onclick = redoWrong;
+  const ra = $('#redoall'); if (ra) ra.onclick = redoAll;
   renderQ(o);
   // anh 2026-12-15: scroll only inside the number grid — scrollIntoView also dragged the whole page to the bottom on long items (bài khóa)
   const dc = $('.dot.cur'), db = dc && dc.parentElement;
@@ -2303,6 +2304,21 @@ function redoWrong(){
   l.forEach(o => delete st.res[o.key]);
   FC.key = MUL.key = CZ.key = PK.key = ORD.key = SRT.key = null;
   save(); S.list = l; S.i = 0; render(); window.scrollTo({top: 0});
+}
+// anh 2026-12-31: start the whole open part again from question 1 (two taps; the ★ stays). Lists made of picked questions (câu sai, tìm kiếm, ôn hôm nay) have no such button;
+// parts shown one at a time (商务致胜3) restart only the part on screen
+const redoScope = () => { const o = S.list[S.i]; return S.base.filter(x => (!S.bjOnly || x.cat === 'bingju') && (!swGrouped() || !o || x.part === o.part)); };
+const redoSet = () => S.opt.xc || S.opt.srs || S.opt.kwret || S.opt.review || S.opt.search != null ? [] : redoScope().filter(x => st.res[x.key]);
+function redoAll(e){
+  const b = e.currentTarget, l = redoSet(); if (!l.length) return;
+  if (!b.dataset.armed) { const t = b.textContent; b.dataset.armed = 1; b.textContent = `Bấm lần nữa để xoá kết quả ${l.length} câu đã làm`;
+    setTimeout(() => { if (b.isConnected) { delete b.dataset.armed; b.textContent = t; } }, 4000); return; }
+  const o = S.list[S.i], part = swGrouped() && o ? o.part : null;
+  l.forEach(x => delete st.res[x.key]);
+  FC.key = MUL.key = CZ.key = PK.key = ORD.key = SRT.key = null;
+  save(); S.onlyNew = false; applyFilters();
+  if (part != null) { S.i = Math.max(0, S.list.findIndex(x => x.part === part)); render(); }
+  window.scrollTo({top: 0});
 }
 // anh 2026-12-15: next/prev question of the same reading passage (đoạn đã đọc) -> stay down at the question; otherwise back to the top
 function go(d){ const p = S.list[S.i]; S.i = Math.max(0, Math.min(S.list.length-1, S.i+d)); render(); const o = S.list[S.i];
