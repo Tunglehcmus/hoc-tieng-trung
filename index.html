@@ -203,6 +203,10 @@ h2.h-book .bk small{font-size:13.5px;font-weight:600;color:var(--muted);margin-l
 /* set dich: two ways to do it */
 .trbar{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:6px;margin:10px 0 12px;background:var(--paper);border:1.5px solid var(--line);border-radius:16px}
 .trbar button{padding:8px;border:2px solid transparent;border-radius:11px;background:none;color:var(--ink);font:800 15.5px var(--ui);line-height:1.4;cursor:pointer} .trbar small{display:block;font-weight:600;font-size:13px;color:var(--muted)} .trbar button:hover{background:color-mix(in srgb,var(--accent-soft) 55%,transparent)} .trbar button[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+/* q1g: shortcuts to the exam question types kept in other tabs (anh 2026-12-31) */
+.gxr{display:grid;grid-template-columns:170px minmax(0,1fr);gap:14px;align-items:center;padding:14px 0;border-top:1px solid var(--line)} .gxr:first-of-type{border-top:0;padding-top:4px} .gxr>b{font-size:17px;line-height:1.35} .gxr>b .zh{display:block;font-family:var(--zh);font-size:19px;color:var(--ink)}
+.gxr>div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px} .gxr .xb{font-family:var(--zh);font-size:16px;font-weight:700} .gxr .xb small{font-family:var(--ui)}
+@media (max-width:760px){.gxr{grid-template-columns:minmax(0,1fr);gap:9px} .gxr>b .zh{display:inline;margin-right:8px} .gxr>div{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* q1g page (anh chọn Mẫu 2, 2026-12-24): all lessons in one frame, points on the left, the chosen point on the right */
 .ntabs{display:grid;grid-template-columns:repeat(6,1fr);padding:6px;margin:12px 0 0;background:var(--paper);border:1px solid var(--line);border-radius:14px}   /* anh chọn Mẫu C, 2026-12-24: even grid, one colour */
 .ntab{padding:9px 2px;border:0;border-radius:8px;background:none;font-family:var(--zh);font-size:16.5px;font-weight:600;color:var(--muted);white-space:nowrap;cursor:pointer}
@@ -1148,7 +1152,7 @@ function showGram(k, id = 'ngf'){
     : `<div class="toolbar"><span class="title gt" style="${catVars(setVar(id))}"><span class="ico" aria-hidden="true"${icoVars(id)}>${SET_ICON[id]}</span><span class="zh">${examName(id, k)}</span>${examVi(id, k)}</span><button class="btn" id="back">← Chọn bài</button></div>`) + `
     ${dictBox(id, k, all)}
     ${noteOnly(id) ? gramTwo(id, k) : `<section class="gnote" style="${catVars(setVar(id))}"><h3>${isLsn(id) ? '🎧 Cách luyện nghe' : '📖 Ghi nhớ ngữ pháp'}</h3>${(x.notes || {})[k] || ''}</section>`}
-    ${noteOnly(id) ? practiceBox(id, k) : ''}
+    ${noteOnly(id) ? practiceBox(id, k) : ''}${id === 'q1g' ? extraBox() : ''}
     ${noteOnly(id) ? `<div class="row" style="margin-top:12px">${(n => n ? `<button class="btn" data-go="${n}" data-top="1">Bài tiếp: ${esc(lessonNm(id, n))} →</button>` : '')(examNums(id)[examNums(id).indexOf(k) + 1])}</div>` : `<h2><span class="zh">练习</span> Bài tập (có đáp án)</h2>
     ${id === 'tl' && k === 6 ? (() => { const lb = p => (((x.parts || {})[k] || {})[p] || p).split(' · '), rows = [];
       parts.forEach(p => { const [l, t] = lb(p); let r = rows.find(r => r.l === l); if (!r) rows.push(r = {l, ps: []}); r.ps.push([p, t]); });
@@ -1168,6 +1172,7 @@ function showGram(k, id = 'ngf'){
   app.querySelectorAll('[data-part]').forEach(b => b.onclick = () => startSession({set: id, exam: k, part: b.dataset.part}));
   app.querySelectorAll('[data-pp]').forEach(b => b.onclick = () => startSession(b.dataset.pp === '*' ? {set: PRACTICE_OF[id], exam: k} : b.dataset.pp === 'mix' ? {set: PRACTICE_OF[id], exam: k, mix: 1} :  {set: PRACTICE_OF[id], exam: k, part: b.dataset.pp}));
   app.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => startSession({set: id, exam: k, part: 'dict', sp: b.dataset.sp}));
+  app.querySelectorAll('[data-gx]').forEach(b => b.onclick = () => startSession(b.dataset.gxp ? {set: b.dataset.gx, part: b.dataset.gxp, gret: k} : {set: b.dataset.gx, exam: nowExam(b.dataset.gx) || 1, gret: k}));
   window.scrollTo(0, 0);
 }
 const lessonNm = (id, k) => examName(id, k).replace(/^[\d.–]+\s+/, '');   // '48–57 第七课' → '第七课'
@@ -1282,6 +1287,16 @@ function practiceBox(id, k){
       : `<div class="row" style="margin-top:12px"><button class="btn primary" data-pp="mix">🔀 Ôn trộn cả bài (${all.length} câu)</button><button class="btn" data-pp="*">Làm cả bài theo thứ tự</button></div>
     <p class="hint" style="margin:8px 0 0">Ôn trộn: trộn mọi điểm của bài, không ghi tên điểm ở đầu câu — dùng để tự kiểm tra sau khi đã luyện từng điểm. Thứ tự trộn giữ nguyên mỗi lần vào, và mở tiếp ở câu chưa làm.</p>`}${txLine}</section>`;
 }
+// q1g: question types of the exam that have no questions here (sắp xếp câu, điền từ vào đoạn văn) → shortcuts to the sets of other tabs.
+// [set, label, part]: without part the button opens the lesson being studied, with part all its passages at the first one not done. S.opt.gret = lesson tab to go back to
+const GXTRA = [['整理句子', 'Sắp xếp câu', [['xz1', '汉语写作-1'], ['jj5', '精讲精练5级'], ['xl', 'Xanh Lá HSK5'], ['sx', '课堂练习']]], ['综合填空', 'Điền đoạn văn', [['jc3', '汉语教程 三下', 'zh'], ['jc3a', '汉语教程 三上', 'zh']]]];
+function extraBox(){
+  return `<section class="gnote q1px" id="gxtra" style="${catVars(setVar('q1g'))}"><h3>🔗 Luyện thêm dạng có trong đề thi</h3>
+    ${GXTRA.map(([zh, vi, l]) => `<div class="gxr"><b><span class="zh">${zh}</span>${vi}</b><div>${l.map(([id, n, p]) => { const s = stats(ITEMS.filter(o => o.set === id && (!p || o.part === p)));
+      return `<button class="${xbCls(s)}" data-gx="${id}"${p ? ` data-gxp="${p}"` : ''}${xbTt(s)}>${n}<small>${xbTx(s, p ? ' đoạn' : ' câu')}</small></button>`; }).join('')}</div></div>`).join('')}
+    <p class="hint" style="margin:4px 0 0">Bấm vào là làm tiếp chỗ đang dở. Đây là câu của sách khác, không theo từng bài 桥梁1; kết quả dùng chung với mục gốc.</p></section>`;
+}
+const backToGram = k => { showGram(k, 'q1g'); const e = $('#gxtra'); if (e) e.scrollIntoView({block: 'center'}); };
 // '第十八课' → 18
 const lsnNo = s => { const d = '零一二三四五六七八九', n = s.replace(/[第课]/g, ''), [a, b] = n.includes('十') ? n.split('十') : ['零', n]; return (a ? d.indexOf(a) : 1) * 10 + (b ? d.indexOf(b) : 0); };
 // listening set: all 听写 (cloze dictation) of the lesson in one highlighted box, one button per 课文 (its versions)
@@ -2237,7 +2252,7 @@ function render(){
       <span class="title" style="${S.opt.review || S.opt.search != null ? '' : catVars(S.opt.set ? setVar(S.opt.set) : S.opt.cat)}"><span class="ico" aria-hidden="true"${S.opt.search == null && !S.opt.review && S.opt.set ? icoVars(S.opt.set) : ''}>${S.opt.search != null ? '搜' : S.opt.review ? '重' : S.opt.set ? SET_ICON[S.opt.set] : CAT_ICON[S.opt.cat]}</span><span class="zh">${cat.zh}</span>${cat.vi}${st.lesson!=='all' && !S.opt.set && !S.opt.review ?` · ${lessonName(st.lesson)}`:''}</span>
       ${XC || S.opt.srs || S.opt.kwret ? '' : `<label class="tog"><input type="checkbox" id="shuf" ${S.shuffle?'checked':''}> Trộn câu</label>
       <label class="tog"><input type="checkbox" id="onlynew" ${S.onlyNew?'checked':''}> Bỏ câu đã đúng</label>`}
-      <button class="btn${S.opt.kwret ? ' primary' : ''}" id="back">${S.opt.kwret ? '← Về bài khóa' : S.opt.hn ? '← Học nhanh' : XC ? (XCHOME ? '← Trang chủ' : '← 发展汉语') : S.opt.search != null ? '← Kết quả tìm' : S.opt.srs ? '← Trang chủ' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : S.opt.set === 'xgl' ? '← Về mục' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' || S.opt.set === 'xgl' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
+      <button class="btn${S.opt.kwret ? ' primary' : ''}" id="back">${S.opt.kwret ? '← Về bài khóa' : S.opt.gret ? '← Về ngữ pháp' : S.opt.hn ? '← Học nhanh' : XC ? (XCHOME ? '← Trang chủ' : '← 发展汉语') : S.opt.search != null ? '← Kết quả tìm' : S.opt.srs ? '← Trang chủ' : S.opt.review ? '← Câu sai' : hasParts(S.opt.set) && S.opt.exam ? (isLsn(S.opt.set) ? '← Chọn phần' : S.opt.set === 'xgl' ? '← Về mục' : '← Về bài ngữ pháp') : isRead(S.opt.set) && S.opt.exam ? '← Chọn cụm' : S.opt.set && setInfo(S.opt.set).exams ? (S.opt.set === 'sx' || S.opt.set === 'xgl' ? '← Chọn mục' : '← Chọn đề') : '← Dạng bài'}</button>
     </div>
     ${o && o.set === 'dich' && unlocked() ? trBar() : ''}
     ${XC ? (() => { const done = S.base.filter(x => st.res[x.key]).length, ok = S.base.filter(x => st.res[x.key] && st.res[x.key].ok).length;
@@ -2265,7 +2280,7 @@ function render(){
   if (o && o.set === 'q1p' && $('#gpn')) bindGramTwo('q1g', o.exam, gpOf(o));
   if (o && o.set === 'xgl' && $('#gpn')) bindGramTwo('xgl', o.exam, (o.gp || []).length ? o.gp : null);
   app.querySelectorAll('[data-tr]').forEach(b => b.onclick = () => { TRTYPE = b.dataset.tr === '1'; try { localStorage.setItem('yx-trtype', TRTYPE ? '1' : '0'); } catch (e) {} render(); });
-  $('#back').onclick = S.opt.kwret ? () => backToKewen(S.opt.kwret) : S.opt.hn ? showHnOne : S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.srs ? showHome : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : S.opt.set === 'q1p' ? () => showGram(S.opt.exam, 'q1g') : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
+  $('#back').onclick = S.opt.kwret ? () => backToKewen(S.opt.kwret) : S.opt.gret ? () => backToGram(S.opt.gret) : S.opt.hn ? showHnOne : S.opt.search != null ? () => showSearch(S.opt.search) : S.opt.srs ? showHome : S.opt.review ? () => showWrong(S.opt.star) : isRead(S.opt.set) && S.opt.exam ? () => showReadLesson(S.opt.exam, S.opt.set) : S.opt.set === 'q1p' ? () => showGram(S.opt.exam, 'q1g') : hasParts(S.opt.set) && S.opt.exam ? () => showGram(S.opt.exam, S.opt.set) : S.opt.set && setInfo(S.opt.set).exams ? () => showExams(S.opt.set) : showHome;
   if (XC) {
     $('#back').onclick = XCHOME ? showHome : () => showExams('fz');
     xcTabs();
