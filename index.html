@@ -599,6 +599,7 @@ kbd{font:11px var(--ui);border:1px solid var(--line);border-bottom-width:2px;bor
 .stem .inw{font-family:var(--zh);color:var(--req)} .stem .inw span{white-space:nowrap}
 u.req{color:var(--req);text-decoration:underline 2px;text-underline-offset:4px;font-weight:700}
 .answer-line u.req{text-decoration-thickness:2px} .vw{color:var(--req)} .vw.v2{color:var(--vw2)} u.req.rb{margin-right:.5em} u.req.rb span{letter-spacing:-.5em}
+u.req.fw{color:var(--pos)}
 b.emph{font-weight:800}
 .reqbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px;font-size:14px;color:var(--muted)}
 .reqbar .hintw{display:flex;flex-wrap:wrap;gap:6px}
@@ -2644,7 +2645,7 @@ function lockBox(){
 function renderView(o, q){
   let body;
   if (o.cat === 'trans') {
-    q.innerHTML = metaLine(o) + `${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : o.set === 'th3' || o.set === 'htm' ? transLead(o) : 'Dịch câu sau sang tiếng Trung:'}</div><div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${segHtml(o.vi)}${inWords(o)}</div>` + lockBox();
+    q.innerHTML = metaLine(o) + `${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : o.set === 'th3' || o.set === 'htm' ? transLead(o) : 'Dịch câu sau sang tiếng Trung:'}</div><div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${isFw(o) ? swStem(o) : segHtml(o.vi)}${inWords(o)}</div>` + lockBox();
     bindFlag(o); q.querySelectorAll('[data-lock]').forEach(b => b.onclick = openLock); return;
   }
   if (o.cat === 'order') {
@@ -3581,12 +3582,17 @@ function answerChoice(o, k){
 const reqHtml = t => { const [, a, m, z] = t.match(/^([\s，。、；：？！,.;:?!]*)([^]*?)([\s，。、；：？！,.;:?!]*)$/); if (!m) return esc(t);
   return esc(a) + (m.endsWith('）') ? `<u class="req rb">${esc(m.slice(0, -1))}<span>）</span></u>` : `<u class="req">${esc(m)}</u>`) + esc(z); };
 function segHtml(segs, cls){ return (segs || []).map(([t, k]) => k === 'r' ? reqHtml(t) : k === 'b' ? `<b class="emph">${esc(t)}</b>` : esc(t)).join(''); }
+// swd 选词填空 (anh 2027-01-02): the word filled in the blank is blue and underlined, both ways, in the question and in the answer; the other 生词 of a Chinese question stay red
+const isFw = o => o.set === 'swd' && o.part === 'c', fwHtml = segs => segHtml(segs).replaceAll('<u class="req', '<u class="req fw');
+const swStem = o => { const zv = o.dir === 'zv'; if (isFw(o)) return zv ? (skVz(o).zh || o.vi).map(s => s[1] === 'r' ? fwHtml([s]) : vocHtml(s[0], o.exam)).join('') : fwHtml(o.vi);
+  return zv && (o.set === 'swd' || o.set === 'htm') ? o.vi.map(s => vocHtml(s[0], o.exam)).join('') : segHtml(o.vi); };
+const swAns = o => isFw(o) ? fwHtml(o.dir === 'zv' ? skVz(o).vi || o.zh : o.zh) : segHtml(o.zh);
 // swd: line above the question = the previous sentence, or the grammar point / paragraph title; then the speaker
 const swCtx = o => o.ctx ? `<div class="hint" style="margin:0 0 10px">${o.part === 'g' ? 'Điểm ngữ pháp' : o.part === 'c' ? 'Phần' : o.cth ? 'Đoạn' : 'Câu trước'}: ${esc(o.ctx)}</div>` : '';
 const swWho = o => o.who ? `<b>${esc(o.who)}${o.dir === 'zv' ? '：' : ': '}</b>` : '';
 // th3 (anh 2026-12-29): only the words this sentence needs, in brackets after it, not the whole box of the exercise
 const inWords = o => o.words ? ` <span class="inw" lang="zh">(${o.words.map(w => `<span>${esc(w)}</span>`).join('、')})</span>` : '';
-const swLead = o => `Dịch ${o.long ? 'cả đoạn' : 'câu sau'} sang tiếng ${o.dir === 'zv' ? 'Việt' : 'Trung'}${o.req.length ? ', dùng đúng từ <u class="req">tô đỏ gạch chân</u>' : ''}:`;
+const swLead = o => `Dịch ${o.long ? 'cả đoạn' : 'câu sau'} sang tiếng ${o.dir === 'zv' ? 'Việt' : 'Trung'}${o.req.length ? `, dùng đúng từ ${isFw(o) ? '<u class="req fw">tô xanh gạch chân</u>' : '<u class="req">tô đỏ gạch chân</u>'}` : ''}:`;
 // anh 2026-12-24: no typing box in swd and th3 — translate in your head, show the answer, grade yourself. Nothing is saved until graded.
 let SW = {key: null, hint: 0, shown: false};
 // set dich (anh chọn Mẫu 3, 2026-12-24): two ways, chosen above the card and remembered: look at the answer (default) or type the sentence
@@ -3598,12 +3604,12 @@ function renderSw(o, q){
   const keep = o.set === 'dich' || o.set === 'swd' || o.set === 'th3' || o.set === 'htm', shown = !!r || SW.shown || keep && !!(r0 && r0.shown), h = SW.hint;   // keep: a look at the answer is saved as progress
   q.innerHTML = metaLine(o) + `
     ${swCtx(o)}<div class="lead trl">${o.set === 'swd' ? swLead(o) : transLead(o)}</div>
-    <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${(o.set === 'swd' || o.set === 'htm') && o.dir === 'zv' ? o.vi.map(s => vocHtml(s[0], o.exam)).join('') : segHtml(o.vi)}${inWords(o)}</div>
+    <div class="stem ${o.dir === 'zv' ? '' : 'vi'}" style="white-space:pre-line">${swWho(o)}${swStem(o)}${inWords(o)}</div>
     ${shown ? '' : `<div class="row" style="margin-top:14px"><button class="btn primary" id="reveal">Xem đáp án</button>
       ${o.req.length && h < 2 ? `<button class="btn" id="hint">💡 ${h ? 'Gợi ý thêm' : 'Gợi ý'}</button>` : ''}
       ${h ? `<span class="hintw">${o.req.map(w => `<span class="hw">${esc(h > 1 ? w : [...w][0] + [...w].slice(1).map(c => '()'.includes(c) ? c : '○').join(''))}</span>`).join('、')}</span>` : ''}</div>`}
     ${shown ? `<div class="result">${r ? verdictHtml(r.ok ? 'ok' : 'bad', r.ok ? 'Bạn tự chấm: đúng.' : 'Bạn tự chấm: sai. So kỹ với đáp án nhé.') : ''}
-      ${o.set !== 'swd' && o.set !== 'htm' && o.part !== 'p' ? refHtml(o) : `<span class="lb">参考答案 · Đáp án tham khảo</span><div class="answer-line" style="white-space:pre-line">${segHtml(o.zh)}</div>${o.alt2 ? `<span class="lb">Cách nói khác</span><div class="answer-line">${esc(o.alt2)}</div>` : ''}${o.note ? `<p class="hint" style="margin:10px 0 0">${esc(o.note)}</p>` : ''}`}
+      ${o.set !== 'swd' && o.set !== 'htm' && o.part !== 'p' ? refHtml(o) : `<span class="lb">参考答案 · Đáp án tham khảo</span><div class="answer-line" style="white-space:pre-line">${swAns(o)}</div>${o.alt2 ? `<span class="lb">Cách nói khác</span><div class="answer-line">${esc(o.alt2)}</div>` : ''}${o.note ? `<p class="hint" style="margin:10px 0 0">${esc(o.note)}</p>` : ''}`}
       <div class="row" style="margin-top:14px">${r ? '<button class="btn" id="retry">Làm lại câu này</button>'
         : '<span class="hint">Bạn dịch đúng không?</span><button class="btn" id="g-ok" style="border-color:var(--ok);color:var(--ok)">✓ Mình dịch đúng</button><button class="btn" id="g-bad" style="border-color:var(--bad);color:var(--bad)">✗ Mình dịch sai</button>' + (keep ? '<button class="btn" id="retry">Làm lại câu này</button>' : '')}</div></div>` : ''}`;
   bindFlag(o);
