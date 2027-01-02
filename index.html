@@ -2271,11 +2271,11 @@ function swPartBar(o){
   const kw = p => KWP.includes(p), ps = SWPARTS.filter(p => kw(p[0]) || S.list.some(x => x.part === p[0]));
   return `<div class="swp" role="group" aria-label="Các phần của bài" style="--n:${ps.length}">${ps.map(p => { const [d, n] = swCount(p[0]); return `<button type="button" data-swp="${p[0]}" aria-pressed="${p[0] === o.part}"><b>${p[1]}</b>${p[2]}<br>${kw(p[0]) ? '<span>Xem cả bài</span>' : `<span>${d}/${n}</span><i style="--p:${100 * d / n}%"></i>`}</button>`; }).join('')}</div>`;
 }
-function swShow(p){
-  if (KWP.includes(p)) { if (S.kw !== p) { S.kw = p; render(); } return; }
-  if (S.kw) { const l = S.list.map((x, i) => [x, i]).filter(([x]) => x.part === p); S.kw = null; S.i = (l.find(([x]) => !st.res[x.key]) || l[0])[1]; render(); return; }
-  app.querySelectorAll('[data-swp]').forEach(b => b.setAttribute('aria-pressed', b.dataset.swp === p));
-  app.querySelectorAll('.dot').forEach(b => { b.hidden = S.list[+b.dataset.k].part !== p; });
+function swShow(p){   // opens the part: its text, or its first question not done yet (anh 2027-01-02: the card follows the button)
+  if (p === (S.kw || S.list[S.i].part)) return;
+  if (KWP.includes(p)) S.kw = p;
+  else { const l = S.list.map((x, i) => [x, i]).filter(([x]) => x.part === p); S.kw = null; S.i = (l.find(([x]) => !st.res[x.key]) || l[0])[1]; }
+  render(); window.scrollTo({top: 0}); app.querySelector(`[data-swp="${p}"]`).focus({preventScroll: true});
 }
 function swTab(v){ const k = S.opt.exam; startSession({set: v === 'x' ? 'sw3' : v === 'o' ? 'htm' : 'swd', exam: k}); }
 function swTurn(dir){   // stays on the same sentence
