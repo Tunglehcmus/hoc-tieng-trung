@@ -2157,7 +2157,7 @@ function swBar(){
   if (!k || !['sw3', 'swd', 'htm'].includes(S.opt.set) || !swItems(k).length) return '';
   const tab = (v, zh, vi, l) => `<button class="${on === v ? 'on' : ''}" data-swtab="${v}"><span style="font-family:var(--zh)">${zh}</span><small>${vi} · ${l.filter(o => st.res[o.key]).length}/${l.length}</small></button>`;
   return `<div class="xcbar swbar"><div class="xctabs swtabs">${tab('x', '练习', 'Bài tập', ITEMS.filter(o => o.set === 'sw3' && o.exam === k))}${tab('d', '翻译', 'Luyện dịch', swItems(k))}${htmItems(k).length ? tab('o', '复习题', 'Đề ôn', htmItems(k)) : ''}</div>
-    ${on === 'o' ? '<p class="hint" style="margin:0">Câu dịch trong 4 file ôn Hán TM. Đáp án do Claude soạn để tham khảo.</p>' : on === 'x' ? '' : `<div class="row"><span class="seg">${[['vz', 'Việt → Trung'], ['zv', 'Trung → Việt']].map(([v, n]) => `<button class="btn sm${SWDIR === v ? ' primary' : ''}" data-swdir="${v}">${n}</button>`).join('')}</span></div>`}</div>`;
+    ${on === 'o' || on === 'x' ? '' : `<div class="row"><span class="seg">${[['vz', 'Việt → Trung'], ['zv', 'Trung → Việt']].map(([v, n]) => `<button class="btn sm${SWDIR === v ? ' primary' : ''}" data-swdir="${v}">${n}</button>`).join('')}</span></div>`}</div>`;
 }
 // 生词 of the lesson under the sentence: the list follows the text of the current sentence (主课文/副课文)
 const SV = {p: 'm', on: null, has: () => false, hide: false}; let SV_AU = null; try { SV.hide = localStorage.getItem('yx-swvoc') === '0'; } catch(e){}
